@@ -379,12 +379,15 @@ export async function validarFluxos({ browser, expect: original, baseURL, pasta,
       } finally { pagina.off('request', contar) }
     })
     await etapa('Empresa de barbearia usa o mesmo sistema sem o fluxo de entregas', async () => {
+      // As etapas mobile deixam o menu fechado; a ausência de itens só vale com ele visível.
+      await pagina.setViewportSize({ width: 1440, height: 1000 })
       await navegar('Minha empresa')
       await pagina.getByLabel('Empresa', { exact: true }).selectOption('')
       await pagina.getByLabel('Ramo de negócio', { exact: true }).selectOption('BARBEARIA')
       const barbearia = await criarEmpresa('Barbearia fictícia')
       assert.equal(barbearia.segmento, 'BARBEARIA')
       const menu = pagina.getByRole('navigation', { name: 'Menu principal' })
+      await expect(menu.getByRole('link', { name: 'Clientes', exact: true })).toBeVisible()
       for (const secao of ['Movimento do dia', 'Histórico de pedidos', 'Pagamentos pendentes']) {
         await expect(menu.getByRole('link', { name: secao, exact: true })).toHaveCount(0)
       }
