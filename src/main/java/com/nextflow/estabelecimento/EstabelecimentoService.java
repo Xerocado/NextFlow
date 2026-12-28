@@ -21,8 +21,13 @@ public class EstabelecimentoService {
 
     @Transactional
     public EstabelecimentoResposta criar(UUID usuarioId, String nome) {
+        return criar(usuarioId, nome, Segmento.CAMINHAO_PIPA);
+    }
+
+    @Transactional
+    public EstabelecimentoResposta criar(UUID usuarioId, String nome, Segmento segmento) {
         var agora = clock.instant();
-        var estabelecimento = estabelecimentos.save(new Estabelecimento(nome, agora));
+        var estabelecimento = estabelecimentos.save(new Estabelecimento(nome, segmento, agora));
         vinculos.save(new VinculoEstabelecimento(usuarioId, estabelecimento, agora));
         return EstabelecimentoResposta.de(estabelecimento);
     }

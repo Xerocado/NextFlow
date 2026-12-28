@@ -18,6 +18,11 @@ public interface EntregaRepository extends JpaRepository<Entrega, UUID> {
             + "from Entrega e where e.estabelecimentoId = :empresa and e.data = :data")
     ResumoDia resumirDia(@Param("empresa") UUID empresa, @Param("data") LocalDate data);
 
+    @Query("select count(e) as quantidade, coalesce(sum(e.litros), 0) as litros, "
+            + "coalesce(sum(case when e.semCobranca = false then e.valorTotal else 0 end), 0) as valor "
+            + "from Entrega e where e.estabelecimentoId = :empresa and e.data between :inicio and :fim")
+    ResumoDia resumirPeriodo(@Param("empresa") UUID empresa, @Param("inicio") LocalDate inicio,
+            @Param("fim") LocalDate fim);
     Optional<Entrega> findByIdAndEstabelecimentoId(UUID id, UUID empresa);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from Entrega e where e.id=:id and e.estabelecimentoId=:empresa")

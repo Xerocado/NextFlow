@@ -13,4 +13,15 @@ public interface GastoRepository extends JpaRepository<Gasto, UUID> {
 
     @Query("select coalesce(sum(g.valor), 0) from Gasto g where g.estabelecimentoId = :empresa and g.data = :data")
     BigDecimal totalDoDia(@Param("empresa") UUID empresa, @Param("data") LocalDate data);
+
+    interface TotalCategoria {
+        String getCategoria();
+        BigDecimal getValor();
+    }
+
+    @Query("select g.categoria as categoria, sum(g.valor) as valor from Gasto g "
+            + "where g.estabelecimentoId = :empresa and g.data between :inicio and :fim "
+            + "group by g.categoria order by sum(g.valor) desc, g.categoria")
+    java.util.List<TotalCategoria> totaisPorCategoria(@Param("empresa") UUID empresa,
+            @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 }

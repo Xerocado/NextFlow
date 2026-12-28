@@ -5,7 +5,7 @@ export interface DadosEmpresa {
   atividade: string; telefone: string; cep: string; logradouro: string; numero: string | null;
   complemento: string; bairro: string; cidade: string; uf: string; semNumero: boolean
 }
-export interface EmpresaSalva { id: string; nome: string; ativo: boolean; moeda: string; fuso: string; dados?: DadosEmpresa | null }
+export interface EmpresaSalva { id: string; nome: string; ativo: boolean; moeda: string; fuso: string; dados?: DadosEmpresa | null; segmento?: string }
 
 async function requisitar(caminho: string, init: RequestInit = {}) {
   let resposta: Response
@@ -37,12 +37,13 @@ export async function listarEmpresas(): Promise<EmpresaSalva[]> {
   }
 }
 
-export async function salvarNomeEmpresa(nome: string, id?: string): Promise<EmpresaSalva> {
+export async function salvarNomeEmpresa(nome: string, id?: string, segmento?: string): Promise<EmpresaSalva> {
   const csrf: { headerName: string; token: string } = await (await requisitar('/api/auth/csrf')).json()
   return (await requisitar(id ? `/api/estabelecimentos/${encodeURIComponent(id)}/nome` : '/api/estabelecimentos', {
     method: id ? 'PUT' : 'POST',
     headers: { [csrf.headerName]: csrf.token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ nome }),
+    // O ramo so vale no cadastro; o servidor nao permite troca-lo depois.
+    body: JSON.stringify(id || !segmento ? { nome } : { nome, segmento }),
   })).json()
 }
 

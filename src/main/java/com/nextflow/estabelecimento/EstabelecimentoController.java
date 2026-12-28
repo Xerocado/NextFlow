@@ -18,8 +18,9 @@ public class EstabelecimentoController {
 
     @PostMapping
     public ResponseEntity<EstabelecimentoResposta> criar(@AuthenticationPrincipal UsuarioAutenticado usuario,
-            @Valid @RequestBody Cadastro cadastro) {
-        var resposta = service.criar(usuario.getId(), cadastro.nome());
+            @Valid @RequestBody NovaEmpresa cadastro) {
+        var resposta = cadastro.segmento() == null ? service.criar(usuario.getId(), cadastro.nome())
+                : service.criar(usuario.getId(), cadastro.nome(), cadastro.segmento());
         return ResponseEntity.created(URI.create("/api/estabelecimentos/" + resposta.id())).body(resposta);
     }
 
@@ -34,6 +35,7 @@ public class EstabelecimentoController {
         return service.consultar(usuario.getId(), id);
     }
 
+    public record NovaEmpresa(@NotBlank @Size(max = 120) String nome, Segmento segmento) { }
     public record Cadastro(@NotBlank @Size(max = 120) String nome) { }
 
     @PutMapping("/{id}/nome")

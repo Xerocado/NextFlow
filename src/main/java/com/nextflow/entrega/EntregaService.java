@@ -24,10 +24,11 @@ public class EntregaService {
         this.entregas=entregas; this.pagamentos=pagamentos; this.clientes=clientes;
         this.empresas=empresas; this.validator=validator; this.clock=clock; this.operacoes=operacoes;
     }
-    private void autorizar(UUID usuario, UUID empresa, boolean escrita) {
-        if(escrita) empresas.buscarDoProprietario(usuario, empresa, VinculoEstabelecimento.Papel.PROPRIETARIO)
-                .orElseThrow(EstabelecimentoNaoEncontradoException::new);
-        else empresas.buscarDoUsuario(usuario, empresa).orElseThrow(EstabelecimentoNaoEncontradoException::new);
+    private Estabelecimento autorizar(UUID usuario, UUID empresa, boolean escrita) {
+        var encontrada = escrita
+                ? empresas.buscarDoProprietario(usuario, empresa, VinculoEstabelecimento.Papel.PROPRIETARIO)
+                : empresas.buscarDoUsuario(usuario, empresa);
+        return encontrada.orElseThrow(EstabelecimentoNaoEncontradoException::new);
     }
     private void validar(Object entrada) {
         if(entrada==null || !validator.validate(entrada).isEmpty()) throw new IllegalArgumentException("Verifique os campos informados.");
@@ -38,7 +39,10 @@ public class EntregaService {
     }
     @Transactional
     public Entrega.Resposta criar(UUID usuario, UUID empresa, EntregaEntrada e, UUID chave) {
-        autorizar(usuario, empresa, true); validar(e);
+        var negocio = autorizar(usuario, empresa, true);
+        if(negocio.getSegmento() != null && !negocio.getSegmento().permiteEntregas())
+            throw new IllegalArgumentException("O ramo desta empresa nao usa entregas.");
+        validar(e);
         if(!e.semCobranca() && e.valorTotal().signum()==0) throw new IllegalArgumentException("Informe valor positivo ou selecione sem cobranca.");
         if(e.clienteId()!=null && e.identificacaoAvulso()!=null && !e.identificacaoAvulso().isBlank())
             throw new IllegalArgumentException("Escolha cliente cadastrado ou identificacao avulsa.");

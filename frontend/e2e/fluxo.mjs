@@ -290,9 +290,10 @@ export async function validarFluxos({ browser, expect: original, baseURL, pasta,
       assert.equal(pagina.url(), url)
       await expect(pagina.locator('main#conteudo')).toBeFocused()
     })
-    await etapa('Relatórios identifica desenvolvimento e tema escuro preserva o movimento', async () => {
+    await etapa('Relatórios mostra totais do período e tema escuro preserva o movimento', async () => {
       await navegar('Relatórios')
-      await expect(pagina.getByRole('heading', { name: 'Em desenvolvimento', exact: true })).toBeVisible()
+      await expect(pagina.getByRole('heading', { name: 'Gastos por categoria', exact: true })).toBeVisible()
+      await expect(pagina.getByRole('heading', { name: 'Ainda a receber', exact: true })).toBeVisible()
       await pagina.getByRole('button', { name: 'Modo escuro', exact: true }).click()
       await expect(pagina.locator('html')).toHaveAttribute('data-tema', 'escuro')
       await navegar('Movimento do dia')
@@ -376,6 +377,25 @@ export async function validarFluxos({ browser, expect: original, baseURL, pasta,
         await expect(pagina.getByRole('heading', { level: 1, name: 'Clientes', exact: true })).toBeVisible()
         assert.equal(envios, 1)
       } finally { pagina.off('request', contar) }
+    })
+    await etapa('Empresa de barbearia usa o mesmo sistema sem o fluxo de entregas', async () => {
+      await navegar('Minha empresa')
+      await pagina.getByLabel('Empresa', { exact: true }).selectOption('')
+      await pagina.getByLabel('Ramo de negócio', { exact: true }).selectOption('BARBEARIA')
+      const barbearia = await criarEmpresa('Barbearia fictícia')
+      assert.equal(barbearia.segmento, 'BARBEARIA')
+      const menu = pagina.getByRole('navigation', { name: 'Menu principal' })
+      for (const secao of ['Movimento do dia', 'Histórico de pedidos', 'Pagamentos pendentes']) {
+        await expect(menu.getByRole('link', { name: secao, exact: true })).toHaveCount(0)
+      }
+      await expect(pagina.getByRole('status').filter({ hasText: 'barbearia ainda estão em preparação' })).toBeVisible()
+      await navegar('Relatórios')
+      await expect(pagina.getByRole('heading', { name: 'Gastos no período', exact: true })).toBeVisible()
+      await expect(pagina.getByRole('heading', { name: 'Ainda a receber', exact: true })).toHaveCount(0)
+      const negada = await enviar(`/api/estabelecimentos/${barbearia.id}/entregas`, { data: hoje, litros: 1, valorTotal: '1.00', semCobranca: false })
+      assert.equal(negada.status(), 400)
+      await trocar(a)
+      await expect(menu.getByRole('link', { name: 'Histórico de pedidos', exact: true })).toHaveCount(1)
     })
     await etapa('Sair da conta pela interface invalida acesso ao perfil', async () => {
       await pagina.getByRole('button', { name: 'Sair da conta', exact: true }).click()

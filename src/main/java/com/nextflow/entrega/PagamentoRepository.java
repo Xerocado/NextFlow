@@ -26,5 +26,10 @@ public interface PagamentoRepository extends JpaRepository<Pagamento, UUID> {
     @Query("select coalesce(sum(p.valor), 0) from Pagamento p where p.estabelecimentoId = :empresa and p.data = :data")
     BigDecimal totalDoDia(@Param("empresa") UUID empresa, @Param("data") LocalDate data);
 
+    @Query("select coalesce(sum(p.valor), 0) from Pagamento p where p.estabelecimentoId = :empresa "
+            + "and p.data between :inicio and :fim")
+    BigDecimal totalDoPeriodo(@Param("empresa") UUID empresa, @Param("inicio") LocalDate inicio,
+            @Param("fim") LocalDate fim);
+
     List<Pagamento> findByEstabelecimentoIdAndEntregaIdOrderByDataAscCriadoEmAscIdAsc(UUID empresa, UUID entrega);
 }

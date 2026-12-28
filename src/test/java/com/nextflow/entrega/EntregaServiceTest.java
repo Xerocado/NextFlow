@@ -64,6 +64,12 @@ class EntregaServiceTest {
         assertThatIllegalArgumentException().isThrownBy(()->service.criar(usuario,empresa.getId(),entrada(false,"0")));
         verifyNoInteractions(pagamentos); assertThat(e.saldo()).isEqualByComparingTo("150");
     }
+    @Test void empresaDeOutroRamoNaoRegistraEntrega() {
+        var barbearia=new Estabelecimento("Barbearia ficticia",Segmento.BARBEARIA,Instant.EPOCH);
+        when(empresas.buscarDoProprietario(usuario,barbearia.getId(),VinculoEstabelecimento.Papel.PROPRIETARIO)).thenReturn(Optional.of(barbearia));
+        assertThatIllegalArgumentException().isThrownBy(()->service.criar(usuario,barbearia.getId(),entrada(false,"10")));
+        verifyNoInteractions(entregas,pagamentos,clientes);
+    }
     @Test void empresaAlheiaBloqueiaTodasAsOperacoes() {
         UUID id=UUID.randomUUID();
         assertThatThrownBy(()->service.criar(usuario,empresa.getId(),entrada(false,"1"))).isInstanceOf(EstabelecimentoNaoEncontradoException.class);

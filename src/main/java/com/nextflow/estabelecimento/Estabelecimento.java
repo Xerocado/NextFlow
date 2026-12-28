@@ -25,12 +25,21 @@ public class Estabelecimento {
     @Column(length = 2) private String uf;
     @Column(name = "sem_numero", nullable = false) private boolean semNumero;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, updatable = false, length = 30)
+    private Segmento segmento;
+
     protected Estabelecimento() { }
 
     public Estabelecimento(String nome, Instant criadoEm) {
+        this(nome, Segmento.CAMINHAO_PIPA, criadoEm);
+    }
+
+    public Estabelecimento(String nome, Segmento segmento, Instant criadoEm) {
         if (nome == null || nome.isBlank() || nome.length() > 120) {
             throw new IllegalArgumentException("Informe um nome com ate 120 caracteres.");
         }
+        this.segmento = segmento == null ? Segmento.CAMINHAO_PIPA : segmento;
         this.id = UUID.randomUUID();
         this.nome = nome.strip();
         this.ativo = true;
@@ -57,6 +66,7 @@ public class Estabelecimento {
         return atividade == null ? null : new DadosEmpresa(atividade, telefone, cep, logradouro, numero, complemento, bairro, cidade, uf, semNumero);
     }
 
+    public Segmento getSegmento() { return segmento; }
     public UUID getId() { return id; }
     public void renomear(String nome) {
         if (nome == null || nome.isBlank() || nome.length() > 120) {

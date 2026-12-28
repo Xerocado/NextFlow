@@ -11,6 +11,8 @@ import Entregas from './Entregas'
 import Movimento from './Movimento'
 import MinhaEmpresa from './MinhaEmpresa'
 import Empresas from './Empresas'
+import Relatorios from './Relatorios'
+import { configuracaoDoSegmento } from './segmentos'
 import type { EmpresaSalva } from './api/estabelecimentos'
 import type { IdentidadeEmpresa } from './MinhaEmpresa'
 
@@ -46,17 +48,6 @@ function Badge({ children, tom = 'neutro' }: { children: ReactNode; tom?: 'neutr
   return <span className={`badge badge-${tom}`}>{children}</span>
 }
 
-const mensagensPendentes = {
-  relatorios: 'Os relatórios financeiros estarão disponíveis após a integração dos atendimentos e recebimentos.',
-} as const
-
-function EmDesenvolvimento({ secao }: { secao: keyof typeof mensagensPendentes }) {
-  return <section className="painel" aria-labelledby="desenvolvimento-titulo">
-    <div className="painel-titulo"><div><h2 id="desenvolvimento-titulo">Em desenvolvimento</h2><p>{mensagensPendentes[secao]}</p></div></div>
-    <p className="rodape-painel">Você já pode gerenciar clientes, entregas, recebimentos e gastos do dia.</p>
-  </section>
-}
-
 export default function Workspace({ perfil, aoSair }: { perfil: Perfil; aoSair: () => void }) {
   const [secao, setSecao] = useState<Secao>(secaoAtual)
   const [menu, setMenu] = useState(false)
@@ -69,7 +60,10 @@ export default function Workspace({ perfil, aoSair }: { perfil: Perfil; aoSair: 
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const titulo = useRef<HTMLHeadingElement>(null)
-  const atual = secoes.find(s => s.id === secao)!
+  const negocio = configuracaoDoSegmento(empresaSalva?.segmento)
+  const permitidas: readonly string[] = negocio.secoes
+  const visivel: Secao = permitidas.includes(secao) ? secao : 'empresa'
+  const atual = secoes.find(s => s.id === visivel)!
   useEffect(() => {
     const mudar = () => { setSecao(secaoAtual()); setMenu(false); requestAnimationFrame(() => titulo.current?.focus()) }
     window.addEventListener('hashchange', mudar)
@@ -87,18 +81,21 @@ export default function Workspace({ perfil, aoSair }: { perfil: Perfil; aoSair: 
   return <div className="workspace">
     <header className="topo-mobile"><div className="identidade-mobile"><Marca /><p className="empresa-mobile"><span>Empresa ativa</span><strong>{empresaSalva?.nome || 'Selecione uma empresa'}</strong></p></div><button className="botao-secundario" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="navegacao">{menu ? 'Fechar menu' : 'Abrir menu'}</button></header>
     <aside className={`sidebar ${menu ? 'menu-aberto' : ''}`}><Marca /><div className="negocio-demo">{empresa.icone ? <img className="negocio-icone" src={empresa.icone} alt="" /> : null}<div><strong>{empresa.nome || 'Minha empresa'}</strong><small>{empresaSalva ? 'Empresa cadastrada' : 'Selecione ou cadastre sua empresa'}</small></div></div>
-      <nav id="navegacao" aria-label="Menu principal">{secoes.map(s => <a key={s.id} href={`#/${s.id}`} aria-current={secao === s.id ? 'page' : undefined} onClick={() => setMenu(false)}><Icone nome={s.icone} />{s.titulo}</a>)}</nav>
+      <nav id="navegacao" aria-label="Menu principal">{secoes.filter(s => permitidas.includes(s.id)).map(s => <a key={s.id} href={`#/${s.id}`} aria-current={visivel === s.id ? 'page' : undefined} onClick={() => setMenu(false)}><Icone nome={s.icone} />{s.titulo}</a>)}</nav>
       <div className="sidebar-rodape"><Badge tom="azul">NextFlow</Badge><p>Um jeito mais claro de acompanhar seu negócio.</p><div className="usuario-sidebar"><span className="avatar">{perfil.email[0].toUpperCase()}</span><div><small>Sua conta</small><span title={perfil.email}>{perfil.email}</span></div></div></div>
     </aside>
     <div className="workspace-corpo"><header className="workspace-topo"><span>Seu espaço de gestão</span><div className="acoes-cabecalho"><ThemeSwitch /><button className="botao-secundario" onClick={desconectar} disabled={enviando}>{enviando ? 'Saindo…' : 'Sair da conta'}</button></div></header>
-      <main id="conteudo" className="workspace-conteudo" tabIndex={-1}><div className="cabecalho-pagina"><div><h1 ref={titulo} tabIndex={-1}>{atual.titulo}</h1><p>{secao === 'empresa' ? 'Apresente seu negócio e organize as informações da empresa.' : secao === 'dashboard' ? 'Confira entregas, recebimentos e gastos de cada dia.' : secao === 'clientes' ? 'Organize os contatos de cada empresa.' : secao === 'historico' ? 'Consulte os pedidos de cada cliente, com datas, valores e situações.' : secao === 'pendentes' ? 'Acompanhe os saldos pendentes e registre os recebimentos.' : secao === 'despesas' ? 'Tenha clareza sobre os custos do seu negócio.' : 'Transforme movimentações em uma visão mais clara do período.'}</p></div></div>
+      <main id="conteudo" className="workspace-conteudo" tabIndex={-1}><div className="cabecalho-pagina"><div><h1 ref={titulo} tabIndex={-1}>{atual.titulo}</h1><p>{visivel === 'empresa' ? 'Apresente seu negócio e organize as informações da empresa.' : visivel === 'dashboard' ? 'Confira entregas, recebimentos e gastos de cada dia.' : visivel === 'clientes' ? 'Organize os contatos de cada empresa.' : visivel === 'historico' ? 'Consulte os pedidos de cada cliente, com datas, valores e situações.' : visivel === 'pendentes' ? 'Acompanhe os saldos pendentes e registre os recebimentos.' : visivel === 'despesas' ? 'Tenha clareza sobre os custos do seu negócio.' : 'Veja os totais de um período.'}</p></div></div>
         {erro ? <div className="erro" role="alert">{erro}</div> : null}
-        <div hidden={secao !== 'empresa'}><Empresas aoSelecionar={selecionarEmpresa} /></div>
-        {secao === 'empresa' ? <MinhaEmpresa key={empresaSalva?.id ?? 'nova'} identidade={empresa} empresaSalva={empresaSalva} aoSalvar={setEmpresaSalva} aoConferir={identidade => setEmpresa({ ...identidade, nome: empresaSalva?.nome ?? identidade.nome })} />
-          : secao === 'dashboard' || secao === 'despesas' || secao === 'clientes' || secao === 'historico' || secao === 'pendentes' ? empresaSalva
-            ? secao === 'dashboard' ? <Movimento key={empresaSalva.id} empresaId={empresaSalva.id} /> : secao === 'historico' || secao === 'pendentes' ? <Entregas key={`${empresaSalva.id}-${secao}`} empresaId={empresaSalva.id} pendentes={secao === 'pendentes'} /> : secao === 'clientes' ? <Clientes key={empresaSalva.id} empresaId={empresaSalva.id} /> : <Gastos key={empresaSalva.id} empresaId={empresaSalva.id} />
-            : <section className="painel"><p className="rodape-painel">Selecione ou cadastre uma empresa em <a href="#/empresa">Minha empresa</a> para {secao === 'clientes' ? 'gerenciar clientes' : secao === 'despesas' ? 'registrar gastos' : 'gerenciar entregas e recebimentos'}.</p></section>
-          : <EmDesenvolvimento secao={secao} />}
+        {negocio.aviso ? <div className="aviso" role="status">{negocio.aviso}</div> : null}
+        <div hidden={visivel !== 'empresa'}><Empresas aoSelecionar={selecionarEmpresa} /></div>
+        {visivel === 'empresa' ? <MinhaEmpresa key={empresaSalva?.id ?? 'nova'} identidade={empresa} empresaSalva={empresaSalva} aoSalvar={setEmpresaSalva} aoConferir={identidade => setEmpresa({ ...identidade, nome: empresaSalva?.nome ?? identidade.nome })} />
+          : !empresaSalva ? <section className="painel"><p className="rodape-painel">Selecione ou cadastre uma empresa em <a href="#/empresa">Minha empresa</a> para {visivel === 'clientes' ? 'gerenciar clientes' : visivel === 'despesas' ? 'registrar gastos' : visivel === 'relatorios' ? 'ver os relatórios' : 'gerenciar entregas e recebimentos'}.</p></section>
+          : visivel === 'dashboard' ? <Movimento key={empresaSalva.id} empresaId={empresaSalva.id} />
+          : visivel === 'historico' || visivel === 'pendentes' ? <Entregas key={`${empresaSalva.id}-${visivel}`} empresaId={empresaSalva.id} pendentes={visivel === 'pendentes'} />
+          : visivel === 'clientes' ? <Clientes key={empresaSalva.id} empresaId={empresaSalva.id} />
+          : visivel === 'despesas' ? <Gastos key={empresaSalva.id} empresaId={empresaSalva.id} />
+          : <Relatorios key={empresaSalva.id} empresaId={empresaSalva.id} comEntregas={negocio.entregas} />}
         <footer className="workspace-rodape"><span>NextFlow © {new Date().getFullYear()}</span><span>Valores em reais (BRL)</span></footer>
       </main>
     </div>
