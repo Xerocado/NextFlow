@@ -290,7 +290,7 @@ export async function validarFluxos({ browser, expect: original, baseURL, pasta,
       await pagina.getByRole('button', { name: 'Conferir', exact: true }).click()
       await expect(pagina.getByText('1 linhas · 1 com erro', { exact: true })).toBeVisible()
       await expect(pagina.getByRole('button', { name: /^Gravar/ })).toBeDisabled()
-      await pagina.getByLabel('Lançamentos', { exact: true }).fill('01/02/2020 Lote fictício 10 NPG')
+      await pagina.getByLabel('Lançamentos', { exact: true }).fill('01/02/2020 Lote fictício 10 PG')
       await pagina.getByRole('button', { name: 'Conferir', exact: true }).click()
       await pagina.getByRole('button', { name: 'Gravar 1 lançamentos', exact: true }).click()
       await expect(pagina.getByText('1 lançamentos gravados.', { exact: true })).toBeVisible()
