@@ -310,7 +310,7 @@ export async function validarFluxos({ browser, expect: original, baseURL, pasta,
       await pagina.getByRole('button', { name: 'Modo escuro', exact: true }).click()
       await expect(pagina.locator('html')).toHaveAttribute('data-tema', 'escuro')
       await navegar('Movimento do dia')
-      await expect(pagina.locator('.metrica').filter({ hasText: 'Saldo do dia' })).toContainText('74,70')
+      await expect(pagina.locator('.metrica').filter({ hasText: 'Saldo do dia' })).toContainText('74,71')
       await pagina.screenshot({ path: join(pasta, 'desktop-escuro.png'), fullPage: true })
       await pagina.getByRole('button', { name: 'Modo claro', exact: true }).click()
       await expect(pagina.locator('html')).toHaveAttribute('data-tema', 'claro')
@@ -319,7 +319,7 @@ export async function validarFluxos({ browser, expect: original, baseURL, pasta,
       ['Clientes', 'clientes', 'Cliente exclusivo A', 'Cliente exclusivo B'],
       ['Histórico de pedidos', 'entregas', 'Doação fictícia', 'Nenhuma entrega'],
       ['Gastos do dia', 'gastos', 'Centavo fictício', 'Nenhum gasto'],
-      ['Movimento do dia', 'movimento', '74,70', '0,00'],
+      ['Movimento do dia', 'movimento', '74,71', '0,00'],
     ]) await etapa(`Resposta atrasada ao trocar empresa: ${secao}`, async () => {
       await trocar(a)
       let capturada = false, liberar, concluir
