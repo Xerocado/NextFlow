@@ -14,10 +14,11 @@ public interface PagamentoRepository extends JpaRepository<Pagamento, UUID> {
         BigDecimal getValor();
         String getIdentificacao();
         LocalDate getDataEntrega();
+        String getRecebidoPor();
     }
 
     @Query(value = "select p.id as id, p.entregaId as entregaId, p.data as data, p.valor as valor, "
-            + "e.identificacao as identificacao, e.data as dataEntrega from Pagamento p join Entrega e "
+            + "e.identificacao as identificacao, e.data as dataEntrega, p.recebidoPor as recebidoPor from Pagamento p join Entrega e "
             + "on e.id = p.entregaId and e.estabelecimentoId = p.estabelecimentoId "
             + "where p.estabelecimentoId = :empresa and p.data = :data and p.estorno.em is null order by p.criadoEm desc, p.id desc",
             countQuery = "select count(p) from Pagamento p where p.estabelecimentoId = :empresa and p.data = :data "

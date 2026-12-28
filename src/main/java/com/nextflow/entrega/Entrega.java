@@ -17,6 +17,7 @@ public class Entrega {
     @Column(name="valor_pago", nullable=false, precision=14, scale=2) private BigDecimal valorPago;
     @Column(name="sem_cobranca", nullable=false) private boolean semCobranca;
     @Column(length=500) private String motivo;
+    @Column(name="previsao_pagamento") private LocalDate previsaoPagamento;
     @Column(name="criado_em", nullable=false) private Instant criadoEm;
     @Embedded private Estorno estorno;
     protected Entrega() { }
@@ -29,6 +30,7 @@ public class Entrega {
         valorTotal=e.valorTotal().setScale(2, RoundingMode.UNNECESSARY);
         valorPago=new BigDecimal("0.00"); semCobranca=e.semCobranca();
         motivo=e.motivo()==null || e.motivo().isBlank()?null:e.motivo().strip(); criadoEm=agora;
+        previsaoPagamento=e.previsaoPagamento();
     }
     void estornar(Estorno novo) {
         if(estorno!=null) return;
@@ -48,12 +50,13 @@ public class Entrega {
     }
     BigDecimal saldo() { return semCobranca || estorno!=null?new BigDecimal("0.00"):valorTotal.subtract(valorPago); }
     UUID id() { return id; }
-    public Resposta resposta() { return new Resposta(id, clienteId, identificacao, data, litros, valorTotal, valorPago, saldo(), semCobranca, motivo, Estorno.resposta(estorno)); }
+    public Resposta resposta() { return new Resposta(id, clienteId, identificacao, data, litros, valorTotal, valorPago, saldo(), semCobranca, motivo, previsaoPagamento, Estorno.resposta(estorno)); }
     public record Resposta(UUID id, UUID clienteId, String identificacao, LocalDate data, int litros,
-            BigDecimal valorTotal, BigDecimal valorPago, BigDecimal saldoPendente, boolean semCobranca, String motivo, Estorno.Resposta estorno) {
+            BigDecimal valorTotal, BigDecimal valorPago, BigDecimal saldoPendente, boolean semCobranca, String motivo, LocalDate previsaoPagamento,
+            Estorno.Resposta estorno) {
         public Resposta(UUID id, UUID clienteId, String identificacao, LocalDate data, int litros,
                 BigDecimal valorTotal, BigDecimal valorPago, BigDecimal saldoPendente, boolean semCobranca, String motivo) {
-            this(id, clienteId, identificacao, data, litros, valorTotal, valorPago, saldoPendente, semCobranca, motivo, null);
+            this(id, clienteId, identificacao, data, litros, valorTotal, valorPago, saldoPendente, semCobranca, motivo, null, null);
         }
     }
 }

@@ -10,7 +10,7 @@ export interface MovimentoDia {
   totalRecebido: number
   totalGasto: number
   saldoDoDia: number
-  recebimentos: { itens: (Pagamento & { identificacao: string | null; dataEntrega: string })[]; pagina: number; tamanho: number; total: number }
+  recebimentos: { itens: (Pagamento & { identificacao: string | null; dataEntrega: string; recebidoPor?: string | null })[]; pagina: number; tamanho: number; total: number }
 }
 
 export async function consultarMovimento(empresa: string, data: string, pagina = 0, signal?: AbortSignal): Promise<MovimentoDia> {

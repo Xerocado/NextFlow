@@ -48,6 +48,8 @@ public class EntregaService {
         if(!e.semCobranca() && e.valorTotal().signum()==0) throw new IllegalArgumentException("Informe valor positivo ou selecione sem cobranca.");
         if(e.clienteId()!=null && e.identificacaoAvulso()!=null && !e.identificacaoAvulso().isBlank())
             throw new IllegalArgumentException("Escolha cliente cadastrado ou identificacao avulsa.");
+        if(e.previsaoPagamento()!=null && (e.semCobranca() || e.previsaoPagamento().isBefore(e.data())))
+            throw new IllegalArgumentException("A data prevista vale so para entrega com cobranca e nao pode ser antes da entrega.");
         Function<UUID, Entrega.Resposta> criar = resultadoId -> {
             String nome=e.identificacaoAvulso()==null || e.identificacaoAvulso().isBlank()?null:e.identificacaoAvulso().strip();
             if(e.clienteId()!=null) nome=clientes.findByIdAndEstabelecimentoId(e.clienteId(), empresa)

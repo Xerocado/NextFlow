@@ -39,10 +39,15 @@ public class MovimentoService {
         var itens = pagamentos.listarDia(empresa, data, PageRequest.of(pagina, tamanho));
         return new Dia(data, resumo.getQuantidade(), resumo.getLitros(), resumo.getValor(), recebidos, saidas,
                 recebidos.subtract(saidas), new Recebimentos(itens.map(p -> new Recebimento(p.getId(), p.getEntregaId(),
-                        p.getData(), p.getValor(), p.getIdentificacao(), p.getDataEntrega())).getContent(), pagina, tamanho, itens.getTotalElements()));
+                        p.getData(), p.getValor(), p.getIdentificacao(), p.getDataEntrega(), p.getRecebidoPor())).getContent(), pagina, tamanho, itens.getTotalElements()));
     }
 
-    public record Recebimento(UUID id, UUID entregaId, LocalDate data, BigDecimal valor, String identificacao, LocalDate dataEntrega) { }
+    public record Recebimento(UUID id, UUID entregaId, LocalDate data, BigDecimal valor, String identificacao, LocalDate dataEntrega,
+            String recebidoPor) {
+        public Recebimento(UUID id, UUID entregaId, LocalDate data, BigDecimal valor, String identificacao, LocalDate dataEntrega) {
+            this(id, entregaId, data, valor, identificacao, dataEntrega, null);
+        }
+    }
     public record Recebimentos(List<Recebimento> itens, int pagina, int tamanho, long total) { }
     public record Dia(LocalDate data, long quantidadeEntregas, long totalLitros, BigDecimal totalEntregas,
             BigDecimal totalRecebido, BigDecimal totalGasto, BigDecimal saldoDoDia, Recebimentos recebimentos) { }

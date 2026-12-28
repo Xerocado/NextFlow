@@ -1,8 +1,8 @@
 import { fetchAutenticado } from './sessao.ts'
 
-export interface EntregaEntrada { data: string; clienteId: string | null; identificacaoAvulso: string; litros: string; valorTotal: string; semCobranca: boolean; motivo: string }
-export interface Entrega { id: string; clienteId: string | null; identificacao: string | null; data: string; litros: number; valorTotal: number; valorPago: number; saldoPendente: number; semCobranca: boolean; motivo: string | null; estorno?: EstornoRegistrado | null }
-export interface Pagamento { id: string; entregaId: string; data: string; valor: number; estorno?: EstornoRegistrado | null }
+export interface EntregaEntrada { data: string; clienteId: string | null; identificacaoAvulso: string; litros: string; valorTotal: string; semCobranca: boolean; motivo: string; previsaoPagamento?: string }
+export interface Entrega { id: string; clienteId: string | null; identificacao: string | null; data: string; litros: number; valorTotal: number; valorPago: number; saldoPendente: number; semCobranca: boolean; motivo: string | null; previsaoPagamento?: string | null; estorno?: EstornoRegistrado | null }
+export interface Pagamento { id: string; entregaId: string; data: string; valor: number; recebidoPor?: string | null; estorno?: EstornoRegistrado | null }
 interface EstornoRegistrado { em: string; motivo: string }
 export interface DetalheEntrega { entrega: Entrega; pagamentos: Pagamento[] }
 export interface EntregasPagina { itens: Entrega[]; pagina: number; tamanho: number; total: number; totalSaldoPendente: string }
@@ -22,6 +22,11 @@ export function centavos(entrada: string): bigint {
   const [inteiro, decimal = ''] = valor.split('.')
   return BigInt(inteiro) * 100n + BigInt(decimal.padEnd(2, '0'))
 }
+function prevista(e: EntregaEntrada) {
+  if (!e.previsaoPagamento || e.semCobranca) return {}
+  if (validarData(e.previsaoPagamento) < e.data) throw new Error('A data prevista não pode ser antes da entrega.')
+  return { previsaoPagamento: e.previsaoPagamento }
+}
 export function prepararEntrega(e: EntregaEntrada) {
   validarData(e.data)
   if (!/^\d+$/.test(e.litros) || BigInt(e.litros) < 1n || BigInt(e.litros) > 2147483647n) throw new Error('Informe litros inteiros entre 1 e 2147483647.')
@@ -29,14 +34,16 @@ export function prepararEntrega(e: EntregaEntrada) {
   if (!e.semCobranca && valor === 0n) throw new Error('Informe um valor positivo ou selecione sem cobrança.')
   const identificacaoAvulso = e.identificacaoAvulso.trim(), motivo = e.motivo.trim()
   if (identificacaoAvulso.length > 120 || motivo.length > 500 || (e.clienteId && identificacaoAvulso)) throw new Error('Escolha um cliente cadastrado ou use Não identificado com identificação opcional (até 120 caracteres); motivo até 500.')
-  return { data: e.data, clienteId: e.clienteId || null, identificacaoAvulso, litros: Number(e.litros), valorTotal: e.valorTotal.trim().replace(',', '.'), semCobranca: e.semCobranca, motivo }
+  return { data: e.data, clienteId: e.clienteId || null, identificacaoAvulso, litros: Number(e.litros), valorTotal: e.valorTotal.trim().replace(',', '.'), semCobranca: e.semCobranca, motivo, ...prevista(e) }
 }
-export function prepararPagamento(data: string, valor: string, saldo?: string) {
+export function prepararPagamento(data: string, valor: string, saldo?: string, recebidoPor = '') {
+  const quem = recebidoPor.trim()
+  if (quem.length > 60) throw new Error('Quem recebeu: até 60 caracteres.')
   validarData(data)
   if (data > hoje()) throw new Error('O recebimento não pode ter data futura.')
   const quantia = centavos(valor)
   if (quantia === 0n || (saldo !== undefined && quantia > centavos(saldo))) throw new Error('Informe um valor positivo que não ultrapasse o saldo pendente.')
-  return { data, valor: valor.trim().replace(',', '.') }
+  return { data, valor: valor.trim().replace(',', '.'), ...(quem ? { recebidoPor: quem } : {}) }
 }
 async function requisitar(url: string, init: RequestInit = {}) {
   let resposta: Response
@@ -65,6 +72,6 @@ async function enviar(url: string, dados: unknown, chave?: string) {
   return requisitar(url, { method: 'POST', headers: { [csrf.headerName]: csrf.token, 'Content-Type': 'application/json', ...(chave ? { 'Idempotency-Key': chave } : {}) }, body: JSON.stringify(dados) })
 }
 export function criarEntrega(empresa: string, entrada: EntregaEntrada, chave?: string): Promise<Entrega> { return enviar(caminho(empresa), prepararEntrega(entrada), chave) }
-export function registrarPagamento(empresa: string, id: string, data: string, valor: string, saldo: string, chave?: string): Promise<Pagamento> { return enviar(`${caminho(empresa)}/${encodeURIComponent(id)}/pagamentos`, prepararPagamento(data, valor, saldo), chave) }
+export function registrarPagamento(empresa: string, id: string, data: string, valor: string, saldo: string, chave?: string, recebidoPor?: string): Promise<Pagamento> { return enviar(`${caminho(empresa)}/${encodeURIComponent(id)}/pagamentos`, prepararPagamento(data, valor, saldo, recebidoPor), chave) }
 export function estornarEntrega(empresa: string, id: string, motivo: string): Promise<Entrega> { return enviar(`${caminho(empresa)}/${encodeURIComponent(id)}/estorno`, { motivo }) }
 export function estornarPagamento(empresa: string, id: string, pagamento: string, motivo: string): Promise<Pagamento> { return enviar(`${caminho(empresa)}/${encodeURIComponent(id)}/pagamentos/${encodeURIComponent(pagamento)}/estorno`, { motivo }) }

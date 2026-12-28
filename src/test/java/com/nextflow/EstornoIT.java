@@ -84,6 +84,23 @@ class EstornoIT {
                 entregas.receber(dono, empresa, entrega.id(), new PagamentoEntrada(DIA, BigDecimal.ONE)));
     }
 
+    @Test void guardaDataPrevistaEQuemRecebeu() {
+        var dono = usuario().getId();
+        var empresa = empresas.criar(dono, "Agua ficticia").id();
+        var entrega = entregas.criar(dono, empresa, new EntregaEntrada(DIA, null, null, BigDecimal.TEN,
+                new BigDecimal("100.00"), false, null, DIA.plusDays(7)));
+        entregas.receber(dono, empresa, entrega.id(), new PagamentoEntrada(DIA, BigDecimal.TEN, "  Pessoa ficticia "));
+
+        var detalhe = entregas.consultar(dono, empresa, entrega.id());
+        assertThat(detalhe.entrega().previsaoPagamento()).isEqualTo(DIA.plusDays(7));
+        assertThat(detalhe.pagamentos()).singleElement()
+                .satisfies(p -> assertThat(p.recebidoPor()).isEqualTo("Pessoa ficticia"));
+        assertThat(movimento.consultar(dono, empresa, DIA, 0, 20).recebimentos().itens()).singleElement()
+                .satisfies(r -> assertThat(r.recebidoPor()).isEqualTo("Pessoa ficticia"));
+        assertThatIllegalArgumentException().isThrownBy(() -> entregas.criar(dono, empresa, new EntregaEntrada(
+                DIA, null, null, BigDecimal.TEN, BigDecimal.TEN, false, null, DIA.minusDays(1))));
+    }
+
     @Test void httpExigeDonoCsrfEMotivo() throws Exception {
         var dono = usuario();
         var outro = usuario();

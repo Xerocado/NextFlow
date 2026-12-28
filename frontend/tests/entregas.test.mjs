@@ -66,3 +66,12 @@ test('falhas não repetem escritas nem expõem detalhes internos; período invá
   await assert.rejects(listarEntregas('empresa', '2026-02-01', '2026-01-01'))
   assert.equal(chamadas, 2)
 })
+
+test('data prevista e quem recebeu vão no envio só quando preenchidos', () => {
+  const base = { data: '2026-01-01', clienteId: null, identificacaoAvulso: '', litros: '10', valorTotal: '5', semCobranca: false, motivo: '' }
+  assert.equal(prepararEntrega({ ...base, previsaoPagamento: '2026-01-08' }).previsaoPagamento, '2026-01-08')
+  assert.equal('previsaoPagamento' in prepararEntrega({ ...base, previsaoPagamento: '' }), false)
+  assert.throws(() => prepararEntrega({ ...base, previsaoPagamento: '2025-12-31' }))
+  assert.equal(prepararPagamento('2026-01-01', '1', '2', '  Pessoa ').recebidoPor, 'Pessoa')
+  assert.throws(() => prepararPagamento('2026-01-01', '1', '2', 'x'.repeat(61)))
+})

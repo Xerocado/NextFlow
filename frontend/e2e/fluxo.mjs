@@ -107,6 +107,7 @@ export async function validarFluxos({ browser, expect: original, baseURL, pasta,
       await pagina.getByLabel('Cliente', { exact: true }).selectOption(cliente.id)
       await pagina.getByLabel('Litros', { exact: true }).fill('1000')
       await pagina.getByLabel('Valor total (R$)', { exact: true }).fill('150,30')
+      await pagina.getByLabel('Paga depois em (opcional)', { exact: true }).fill(hoje)
       const resposta = pagina.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/entregas'))
       await pagina.getByRole('button', { name: 'Registrar entrega', exact: true }).click()
       const r = await resposta; assert.equal(r.status(), 201); entrega = await r.json()
@@ -124,8 +125,10 @@ export async function validarFluxos({ browser, expect: original, baseURL, pasta,
       for (const dados of [{ data: hoje, valor: '150.31' }, { data: deslocar(1), valor: '1.00' }]) {
         assert.equal((await enviar(`/api/estabelecimentos/${a.id}/entregas/${entrega.id}/pagamentos`, dados)).status(), 400)
       }
+      await pagina.getByLabel('Quem recebeu (opcional)', { exact: true }).fill('Pessoa fictícia do caixa')
       await pagar(ontem, '50,10')
-      await expect(pagina.getByRole('cell', { name: 'Parcial', exact: true })).toBeVisible()
+      await expect(pagina.getByRole('cell', { name: /^Parcial/ })).toContainText('Previsto para')
+      await expect(pagina.getByRole('listitem').filter({ hasText: 'recebido por Pessoa fictícia do caixa' })).toBeVisible()
       await pagar(hoje, '100,20')
       await expect(pagina.getByRole('cell', { name: 'Pago', exact: true })).toBeVisible()
       await expect(pagina.getByRole('button', { name: 'Registrar recebimento', exact: true })).toHaveCount(0)
