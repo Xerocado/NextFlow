@@ -47,7 +47,9 @@ Só o caminhão-pipa. Barbearia fica para depois da conversa com o barbeiro.
 
 ## Próximos passos sugeridos
 
-1. Data prevista de pagamento e quem recebeu.
-2. Acerto com sócio e repasses.
-3. Importação do histórico da planilha.
+Data prevista de pagamento e quem recebeu estão na branch `feat/recebimentos`.
+
+1. Acerto com sócio e repasses (precisa confirmar as regras).
+2. Importação do histórico da planilha.
+3. Alterar a data prevista de uma entrega já lançada.
 4. Caminhões e equipes (regras já descritas no `AGENTS.md`).

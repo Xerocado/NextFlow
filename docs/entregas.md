@@ -105,3 +105,11 @@ Depois, a entrada de litros foi endurecida para rejeitar fracao sem truncamento;
 revalidacao com `-Dtest=EntregaServiceTest,EntregaWebTest` passou: 10 testes,
 zero falhas ou ignorados. PostgreSQL e concorrencia real ainda nao
 validados. Nenhuma migracao foi aplicada ao banco local.
+
+## Data prevista e quem recebeu
+
+- `previsaoPagamento` (opcional, na entrega): só com cobrança e nunca antes da data da
+  entrega. A lista mostra "Previsto para" ou "Atrasado desde" enquanto houver saldo.
+- `recebidoPor` (opcional, no recebimento): texto livre de até 60 caracteres. Aparece
+  no detalhe da entrega e no movimento do dia.
+- Migração V11. A data prevista ainda não pode ser alterada depois do cadastro.

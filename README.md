@@ -104,7 +104,7 @@ Uma conta pode administrar várias empresas. Cadastro e login por e-mail, logout
 | **Testes** | JUnit Jupiter · Mockito · AssertJ · MockMvc · Testcontainers · Node.js Test Runner |
 | **Ferramentas** | Maven Wrapper · npm · PowerShell · Docker para PostgreSQL e integração |
 
-Versões do frontend conferidas no [lockfile](frontend/package-lock.json); use `npm ci` para reproduzir a resolução. O [pom.xml](pom.xml) gerencia as dependências Java pelo Spring Boot. O Wrapper 3.3.4 está configurado para Maven 3.10.0; as migrações existentes vão de V1 a V10.
+Versões do frontend conferidas no [lockfile](frontend/package-lock.json); use `npm ci` para reproduzir a resolução. O [pom.xml](pom.xml) gerencia as dependências Java pelo Spring Boot. O Wrapper 3.3.4 está configurado para Maven 3.10.0; as migrações existentes vão de V1 a V11.
 
 ## Arquitetura do sistema
 
@@ -116,7 +116,7 @@ flowchart LR
     API --> NEG["Serviços de negócio"]
     NEG --> JPA["Repositories · JPA"]
     JPA --> DB[("PostgreSQL")]
-    FLY["Flyway · V1–V10"] --> DB
+    FLY["Flyway · V1–V11"] --> DB
     NEG -->|"Recuperação de senha"| MAIL["SMTP"]
     UI -->|"Consulta de endereço"| CEP["ViaCEP"]
 ```
