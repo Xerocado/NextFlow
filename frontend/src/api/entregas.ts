@@ -1,8 +1,9 @@
 import { fetchAutenticado } from './sessao.ts'
 
 export interface EntregaEntrada { data: string; clienteId: string | null; identificacaoAvulso: string; litros: string; valorTotal: string; semCobranca: boolean; motivo: string }
-export interface Entrega { id: string; clienteId: string | null; identificacao: string | null; data: string; litros: number; valorTotal: number; valorPago: number; saldoPendente: number; semCobranca: boolean; motivo: string | null }
-export interface Pagamento { id: string; entregaId: string; data: string; valor: number }
+export interface Entrega { id: string; clienteId: string | null; identificacao: string | null; data: string; litros: number; valorTotal: number; valorPago: number; saldoPendente: number; semCobranca: boolean; motivo: string | null; estorno?: EstornoRegistrado | null }
+export interface Pagamento { id: string; entregaId: string; data: string; valor: number; estorno?: EstornoRegistrado | null }
+interface EstornoRegistrado { em: string; motivo: string }
 export interface DetalheEntrega { entrega: Entrega; pagamentos: Pagamento[] }
 export interface EntregasPagina { itens: Entrega[]; pagina: number; tamanho: number; total: number; totalSaldoPendente: string }
 
@@ -65,3 +66,5 @@ async function enviar(url: string, dados: unknown, chave?: string) {
 }
 export function criarEntrega(empresa: string, entrada: EntregaEntrada, chave?: string): Promise<Entrega> { return enviar(caminho(empresa), prepararEntrega(entrada), chave) }
 export function registrarPagamento(empresa: string, id: string, data: string, valor: string, saldo: string, chave?: string): Promise<Pagamento> { return enviar(`${caminho(empresa)}/${encodeURIComponent(id)}/pagamentos`, prepararPagamento(data, valor, saldo), chave) }
+export function estornarEntrega(empresa: string, id: string, motivo: string): Promise<Entrega> { return enviar(`${caminho(empresa)}/${encodeURIComponent(id)}/estorno`, { motivo }) }
+export function estornarPagamento(empresa: string, id: string, pagamento: string, motivo: string): Promise<Pagamento> { return enviar(`${caminho(empresa)}/${encodeURIComponent(id)}/pagamentos/${encodeURIComponent(pagamento)}/estorno`, { motivo }) }

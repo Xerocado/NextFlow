@@ -267,6 +267,19 @@ export async function validarFluxos({ browser, expect: original, baseURL, pasta,
       await expect(pagina.locator('.metrica').filter({ hasText: 'Recebido no dia' })).toContainText('50,10')
       await expect(pagina.locator('.metrica').filter({ hasText: 'Entregas com cobrança' })).toContainText('0,00')
     }, true)
+    await etapa('Estorno de gasto pede motivo, mantém o registro e tira o valor do total', async () => {
+      await navegar('Gastos do dia')
+      const gastosDia = pagina.locator('.painel').filter({ has: pagina.getByRole('heading', { name: 'Gastos do dia', exact: true }) })
+      const resumo = gastosDia.locator('.painel-titulo p').first()
+      const antes = await resumo.textContent()
+      await gastosDia.locator('tbody tr').first().getByRole('button', { name: /^Estornar gasto/ }).click()
+      await gastosDia.getByLabel('Motivo do estorno').fill('Lançado em dobro')
+      await gastosDia.getByRole('button', { name: 'Confirmar estorno', exact: true }).click()
+      await expect(pagina.getByText('Gasto estornado. Ele saiu dos totais e continua na lista.', { exact: true })).toBeVisible()
+      await expect(gastosDia.locator('tbody')).toContainText('Lançado em dobro')
+      await expect(resumo).not.toHaveText(antes)
+    })
+
     await etapa('Isolamento HTTP entre usuários e entre empresas do mesmo proprietário', async () => {
       assert.equal((await contexto.request.get(`${baseURL}/api/estabelecimentos/${b.id}/entregas/${entrega.id}`)).status(), 404)
       assert.equal((await enviar(`/api/estabelecimentos/${b.id}/entregas/${entrega.id}/pagamentos`, { data: hoje, valor: '0.01' })).status(), 404)

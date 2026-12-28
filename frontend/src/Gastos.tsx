@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { criarGasto, listarGastos, prepararGasto } from './api/gastos'
+import { criarGasto, estornarGasto, listarGastos, prepararGasto } from './api/gastos'
 import type { GastosDia } from './api/gastos'
+import Estorno from './Estorno'
 import { concluirChaveIdempotencia, obterChaveIdempotencia } from './api/idempotencia'
 
 const reais = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -73,9 +74,14 @@ export default function Gastos({ empresaId }: { empresaId: string }) {
     {erro ? <div className="erro" role="alert">{erro} {conferirLista ? 'Atualize e confira a lista antes de repetir, para evitar duplicidade.' : ''}</div> : null}
     {aviso ? <div className="aviso" role="status">{aviso}</div> : null}
     {carregando ? <p role="status">Carregando gastos…</p> : resultado ? <section className="painel"><div className="painel-titulo"><div><h2>Gastos do dia</h2><p>{resultado.total} registros · Total: {reais(resultado.totalGasto)}</p></div></div>
-      <div className="tabela-scroll" tabIndex={0} role="region" aria-label="Gastos registrados"><table><caption className="sr-only">Gastos reais do dia selecionado</caption><thead><tr><th scope="col">Descrição</th><th scope="col">Valor</th><th scope="col">Categoria</th><th scope="col">Observação</th></tr></thead><tbody>
-        {resultado.itens.map(gasto => <tr key={gasto.id}><td className="texto-historico">{gasto.descricao}</td><td>{reais(gasto.valor)}</td><td>{gasto.categoria || '—'}</td><td className="texto-historico">{gasto.observacao || '—'}</td></tr>)}
-        {!resultado.itens.length ? <tr><td colSpan={4}>Nenhum gasto registrado neste dia.</td></tr> : null}
+      <div className="tabela-scroll" tabIndex={0} role="region" aria-label="Gastos registrados"><table><caption className="sr-only">Gastos reais do dia selecionado</caption><thead><tr><th scope="col">Descrição</th><th scope="col">Valor</th><th scope="col">Categoria</th><th scope="col">Observação</th><th scope="col">Ações</th></tr></thead><tbody>
+        {resultado.itens.map(gasto => <tr key={gasto.id}><td className="texto-historico">{gasto.descricao}</td><td>{reais(gasto.valor)}</td><td>{gasto.categoria || '—'}</td><td className="texto-historico">{gasto.observacao || '—'}</td><td>{gasto.estorno
+          ? <><span className="badge badge-alerta">Estornado</span><p className="texto-historico">{gasto.estorno.motivo}</p></>
+          : <Estorno rotulo={`Estornar gasto ${gasto.descricao}`} desabilitado={salvando || conferirLista} onConfirmar={async motivo => {
+            await estornarGasto(empresaId, gasto.id, motivo)
+            if (montado.current) { setAviso('Gasto estornado. Ele saiu dos totais e continua na lista.'); setAtualizacao(n => n + 1) }
+          }} />}</td></tr>)}
+        {!resultado.itens.length ? <tr><td colSpan={5}>Nenhum gasto registrado neste dia.</td></tr> : null}
       </tbody></table></div><div className="painel-titulo"><button className="botao-secundario" disabled={pagina === 0 || salvando} onClick={() => setPagina(n => n - 1)}>Anterior</button><span>Página {pagina + 1}</span><button className="botao-secundario" disabled={(pagina + 1) * resultado.tamanho >= resultado.total || salvando} onClick={() => setPagina(n => n + 1)}>Próxima</button></div>
       <p className="rodape-painel">Este total considera apenas os gastos do dia selecionado. Consulte entregas e recebimentos em Movimento do dia.</p></section> : null}
   </>

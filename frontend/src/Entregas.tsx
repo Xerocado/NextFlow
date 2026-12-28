@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { consultarEntrega, criarEntrega, hoje, listarEntregas, prepararEntrega, prepararPagamento, registrarPagamento } from './api/entregas'
+import { consultarEntrega, criarEntrega, estornarEntrega, estornarPagamento, hoje, listarEntregas, prepararEntrega, prepararPagamento, registrarPagamento } from './api/entregas'
 import type { DetalheEntrega, EntregasPagina } from './api/entregas'
 import { concluirChaveIdempotencia, obterChaveIdempotencia } from './api/idempotencia'
 import { listarClientes } from './api/clientes'
 import type { ClientesPagina } from './api/clientes'
 import { reaisExatos } from './formatacao'
+import Estorno from './Estorno'
 
 const reais = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const dataTexto = (data: string) => data.split('-').reverse().join('/')
@@ -131,7 +132,7 @@ export default function Entregas({ empresaId, pendentes = false }: { empresaId: 
       </div> : null}
       {pendentes ? <p className="dica-deslize-tabela">Deslize a tabela para ver valores e ações.</p> : null}
       <div className="tabela-scroll" tabIndex={0} role="region" aria-label="Entregas registradas"><table><caption className="sr-only">Entregas da empresa no período selecionado</caption><thead><tr>{['Data', 'Cliente', 'Litros', 'Total', 'Recebido', 'Pendente', 'Situação', 'Ações'].map(t => <th key={t} scope="col">{t}</th>)}</tr></thead><tbody>
-        {lista.itens.map(e => <tr key={e.id}><td>{dataTexto(e.data)}</td><td className="texto-historico">{e.identificacao || 'não identificado'}</td><td>{e.litros}</td><td>{reais(e.valorTotal)}</td><td>{reais(e.valorPago)}</td><td>{reais(e.saldoPendente)}</td><td><span className={`badge badge-${e.saldoPendente > 0 ? 'alerta' : 'sucesso'}`}>{e.semCobranca ? 'Sem cobrança' : e.saldoPendente === 0 ? 'Pago' : e.valorPago > 0 ? 'Parcial' : 'Pendente'}</span></td><td><button className="botao-secundario" disabled={salvando || conferir} onClick={() => { setId(e.id); setErro(''); setAviso('') }}>Ver detalhes</button></td></tr>)}
+        {lista.itens.map(e => <tr key={e.id}><td>{dataTexto(e.data)}</td><td className="texto-historico">{e.identificacao || 'não identificado'}</td><td>{e.litros}</td><td>{reais(e.valorTotal)}</td><td>{reais(e.valorPago)}</td><td>{reais(e.saldoPendente)}</td><td><span className={`badge badge-${e.estorno || e.saldoPendente > 0 ? 'alerta' : 'sucesso'}`}>{e.estorno ? 'Estornada' : e.semCobranca ? 'Sem cobrança' : e.saldoPendente === 0 ? 'Pago' : e.valorPago > 0 ? 'Parcial' : 'Pendente'}</span></td><td><button className="botao-secundario" disabled={salvando || conferir} onClick={() => { setId(e.id); setErro(''); setAviso('') }}>Ver detalhes</button></td></tr>)}
         {!lista.itens.length ? <tr><td colSpan={8} className="vazio">{pendentes ? (inicio || fim ? 'Nenhuma pendência encontrada nesse período.' : 'Nenhuma entrega com saldo em aberto.') : 'Nenhuma entrega neste período.'}
           {pendentes && (inicio || fim) ? <button className="link-botao" type="button" onClick={limparPeriodo}>Ver todas as pendências</button> : null}</td></tr> : null}</tbody></table></div>
       <div className="painel-titulo"><button className="botao-secundario" disabled={pagina === 0 || salvando} onClick={() => setPagina(n => n - 1)}>Anterior</button><span>Página {pagina + 1} de {Math.max(1, Math.ceil(lista.total / lista.tamanho))}</span><button className="botao-secundario" disabled={(pagina + 1) * lista.tamanho >= lista.total || salvando} onClick={() => setPagina(n => n + 1)}>Próxima</button></div></section> : null}
@@ -139,7 +140,18 @@ export default function Entregas({ empresaId, pendentes = false }: { empresaId: 
       {erroDetalhe ? <p className="erro" role="alert">{erroDetalhe} Use Atualizar registros para tentar novamente.</p> : detalhe ? <>
         <p>Total: {reais(detalhe.entrega.valorTotal)} · Recebido: {reais(detalhe.entrega.valorPago)} · Pendente: {reais(detalhe.entrega.saldoPendente)}</p>
         {detalhe.entrega.semCobranca ? <p>Entrega sem cobrança.</p> : null}{detalhe.entrega.motivo ? <p className="texto-historico">Motivo: {detalhe.entrega.motivo}</p> : null}
-        <h3>Recebimentos registrados</h3>{detalhe.pagamentos.length ? <ul>{detalhe.pagamentos.map(p => <li key={p.id}>{dataTexto(p.data)} · {reais(p.valor)}</li>)}</ul> : <p>Nenhum recebimento registrado.</p>}
+        <h3>Recebimentos registrados</h3>{detalhe.pagamentos.length ? <ul>{detalhe.pagamentos.map(p => <li key={p.id}>{dataTexto(p.data)} · {reais(p.valor)} {p.estorno
+          ? <><span className="badge badge-alerta">Estornado</span> <span className="texto-historico">{p.estorno.motivo}</span></>
+          : <Estorno rotulo={`Estornar recebimento de ${reais(p.valor)}`} desabilitado={salvando || conferir} onConfirmar={async motivo => {
+            await estornarPagamento(empresaId, detalhe.entrega.id, p.id, motivo)
+            if (montado.current) { setErro(''); setAviso('Recebimento estornado. O valor voltou para o saldo pendente.'); setVersao(n => n + 1) }
+          }} />}</li>)}</ul> : <p>Nenhum recebimento registrado.</p>}
+        {detalhe.entrega.estorno ? <p><span className="badge badge-alerta">Entrega estornada</span> {detalhe.entrega.estorno.motivo}</p>
+          : detalhe.pagamentos.some(p => !p.estorno) ? <p>Para estornar a entrega, estorne antes os recebimentos.</p>
+            : <Estorno rotulo="Estornar entrega" desabilitado={salvando || conferir} onConfirmar={async motivo => {
+              await estornarEntrega(empresaId, detalhe.entrega.id, motivo)
+              if (montado.current) { setErro(''); setAviso('Entrega estornada. Ela saiu dos totais e continua no histórico.'); setVersao(n => n + 1) }
+            }} />}
         {detalhe.entrega.saldoPendente > 0 ? <form key={id} onSubmit={receber}><fieldset className="empresa-grupo" disabled={salvando || conferir || carregando || !lista}><h3>Registrar recebimento</h3><div className="grade-formulario"><div><label htmlFor="pagamento-data">Data efetiva</label><input id="pagamento-data" name="data" type="date" defaultValue={hoje()} max={hoje()} required /></div><div><label htmlFor="pagamento-valor">Valor recebido (R$)</label><input id="pagamento-valor" name="valor" inputMode="decimal" pattern="[0-9]{1,12}([.,][0-9]{1,2})?" required /></div></div><div className="formulario-acoes"><p>Aceita pagamento parcial, até o saldo pendente.</p><button className="botao-principal">{salvando ? 'Registrando…' : 'Registrar recebimento'}</button></div></fieldset></form> : null}
       </> : <p role="status">Carregando detalhes…</p>}</section> : null}
   </>

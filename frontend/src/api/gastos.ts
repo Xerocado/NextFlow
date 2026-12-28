@@ -1,7 +1,7 @@
 import { fetchAutenticado } from './sessao.ts'
 
 export interface GastoEntrada { descricao: string; valor: string; data: string; categoria: string; observacao: string }
-export interface Gasto { id: string; descricao: string; valor: number; data: string; categoria: string | null; observacao: string | null }
+export interface Gasto { id: string; descricao: string; valor: number; data: string; categoria: string | null; observacao: string | null; estorno?: { em: string; motivo: string } | null }
 export interface GastosDia { itens: Gasto[]; pagina: number; tamanho: number; total: number; totalGasto: number }
 
 export function prepararGasto(entrada: GastoEntrada): GastoEntrada {
@@ -47,4 +47,9 @@ export async function criarGasto(empresa: string, entrada: GastoEntrada, chave?:
   const csrf: { headerName: string; token: string } = await (await requisitar('/api/auth/csrf')).json()
   return (await requisitar(caminho(empresa), { method: 'POST',
     headers: { [csrf.headerName]: csrf.token, 'Content-Type': 'application/json', ...(chave ? { 'Idempotency-Key': chave } : {}) }, body: JSON.stringify(dados) })).json()
+}
+export async function estornarGasto(empresa: string, id: string, motivo: string): Promise<Gasto> {
+  const csrf: { headerName: string; token: string } = await (await requisitar('/api/auth/csrf')).json()
+  return (await requisitar(`${caminho(empresa)}/${encodeURIComponent(id)}/estorno`, { method: 'POST',
+    headers: { [csrf.headerName]: csrf.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ motivo }) })).json()
 }

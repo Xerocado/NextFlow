@@ -1,4 +1,6 @@
 package com.nextflow.entrega;
+import jakarta.persistence.Embedded;
+import com.nextflow.compartilhado.estorno.Estorno;
 import java.math.*;
 import java.time.*;
 import java.util.UUID;
@@ -16,6 +18,7 @@ public class Entrega {
     @Column(name="sem_cobranca", nullable=false) private boolean semCobranca;
     @Column(length=500) private String motivo;
     @Column(name="criado_em", nullable=false) private Instant criadoEm;
+    @Embedded private Estorno estorno;
     protected Entrega() { }
     Entrega(UUID empresa, EntregaEntrada e, String identificacao, Instant agora) {
         this(UUID.randomUUID(), empresa, e, identificacao, agora);
@@ -27,16 +30,30 @@ public class Entrega {
         valorPago=new BigDecimal("0.00"); semCobranca=e.semCobranca();
         motivo=e.motivo()==null || e.motivo().isBlank()?null:e.motivo().strip(); criadoEm=agora;
     }
+    void estornar(Estorno novo) {
+        if(estorno!=null) return;
+        if(valorPago.signum()!=0)
+            throw new IllegalArgumentException("Estorne primeiro os recebimentos desta entrega.");
+        estorno=novo;
+    }
+    void devolver(BigDecimal valor) { valorPago=valorPago.subtract(valor).setScale(2, RoundingMode.UNNECESSARY); }
     void receber(PagamentoEntrada e, LocalDate hoje) {
+        if(estorno!=null)
+            throw new IllegalArgumentException("Entrega estornada nao recebe pagamento.");
         if(e.data().isAfter(hoje))
             throw new IllegalArgumentException("Pagamento nao pode ter data futura.");
         if(semCobranca || e.valor().compareTo(saldo())>0)
             throw new IllegalArgumentException("Pagamento supera o saldo pendente; nao gera credito.");
         valorPago=valorPago.add(e.valor()).setScale(2, RoundingMode.UNNECESSARY);
     }
-    BigDecimal saldo() { return semCobranca?new BigDecimal("0.00"):valorTotal.subtract(valorPago); }
+    BigDecimal saldo() { return semCobranca || estorno!=null?new BigDecimal("0.00"):valorTotal.subtract(valorPago); }
     UUID id() { return id; }
-    public Resposta resposta() { return new Resposta(id, clienteId, identificacao, data, litros, valorTotal, valorPago, saldo(), semCobranca, motivo); }
+    public Resposta resposta() { return new Resposta(id, clienteId, identificacao, data, litros, valorTotal, valorPago, saldo(), semCobranca, motivo, Estorno.resposta(estorno)); }
     public record Resposta(UUID id, UUID clienteId, String identificacao, LocalDate data, int litros,
-            BigDecimal valorTotal, BigDecimal valorPago, BigDecimal saldoPendente, boolean semCobranca, String motivo) { }
+            BigDecimal valorTotal, BigDecimal valorPago, BigDecimal saldoPendente, boolean semCobranca, String motivo, Estorno.Resposta estorno) {
+        public Resposta(UUID id, UUID clienteId, String identificacao, LocalDate data, int litros,
+                BigDecimal valorTotal, BigDecimal valorPago, BigDecimal saldoPendente, boolean semCobranca, String motivo) {
+            this(id, clienteId, identificacao, data, litros, valorTotal, valorPago, saldoPendente, semCobranca, motivo, null);
+        }
+    }
 }

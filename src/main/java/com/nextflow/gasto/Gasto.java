@@ -1,5 +1,7 @@
 package com.nextflow.gasto;
 
+import jakarta.persistence.Embedded;
+import com.nextflow.compartilhado.estorno.Estorno;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
@@ -18,6 +20,8 @@ public class Gasto {
     @Column(length = 60) private String categoria;
     @Column(length = 500) private String observacao;
     @Column(name = "criado_em", nullable = false) private Instant criadoEm;
+
+    @Embedded private Estorno estorno;
 
     protected Gasto() { }
 
@@ -38,5 +42,9 @@ public class Gasto {
 
     private static String opcional(String valor) { return valor == null || valor.isBlank() ? null : valor.strip(); }
 
-    public GastoResposta resposta() { return new GastoResposta(id, descricao, valor, data, categoria, observacao); }
+    public GastoResposta resposta() { return new GastoResposta(id, descricao, valor, data, categoria, observacao, Estorno.resposta(estorno)); }
+
+    void estornar(Estorno novo) {
+        if (estorno == null) estorno = novo;
+    }
 }

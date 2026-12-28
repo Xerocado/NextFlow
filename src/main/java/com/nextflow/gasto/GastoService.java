@@ -1,5 +1,7 @@
 package com.nextflow.gasto;
 
+import com.nextflow.compartilhado.estorno.Estorno;
+import com.nextflow.compartilhado.estorno.EstornoEntrada;
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
@@ -39,6 +41,17 @@ public class GastoService {
         if (chave == null) return criar.apply(UUID.randomUUID());
         return operacoes.executar(empresa, "GASTO", chave, null, entrada, criar,
                 resultadoId -> gastos.findByIdAndEstabelecimentoId(resultadoId, empresa).map(Gasto::resposta).orElse(null));
+    }
+
+    @Transactional
+    public GastoResposta estornar(UUID usuario, UUID empresa, UUID id, EstornoEntrada entrada) {
+        empresas.buscarDoProprietario(usuario, empresa, VinculoEstabelecimento.Papel.PROPRIETARIO)
+                .orElseThrow(EstabelecimentoNaoEncontradoException::new);
+        if (entrada == null || !validator.validate(entrada).isEmpty())
+            throw new IllegalArgumentException("Informe o motivo do estorno (ate 500 caracteres).");
+        var gasto = gastos.bloquear(id, empresa).orElseThrow(GastoNaoEncontradoException::new);
+        gasto.estornar(new Estorno(clock.instant(), entrada.motivo(), usuario));
+        return gasto.resposta();
     }
 
     @Transactional(readOnly = true)

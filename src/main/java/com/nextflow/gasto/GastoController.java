@@ -1,5 +1,6 @@
 package com.nextflow.gasto;
 
+import com.nextflow.compartilhado.estorno.EstornoEntrada;
 import java.time.LocalDate;
 import java.util.UUID;
 import com.nextflow.autenticacao.UsuarioAutenticado;
@@ -21,6 +22,12 @@ public class GastoController {
             @Valid @RequestBody GastoEntrada entrada,
             @RequestHeader(value = "Idempotency-Key", required = false) UUID chave) {
         return service.criar(usuario.getId(), empresaId, entrada, chave);
+    }
+
+    @PostMapping("/{id}/estorno")
+    public GastoResposta estornar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable UUID empresaId,
+            @PathVariable UUID id, @Valid @RequestBody EstornoEntrada entrada) {
+        return service.estornar(usuario.getId(), empresaId, id, entrada);
     }
 
     @GetMapping

@@ -1,4 +1,6 @@
 package com.nextflow.entrega;
+import com.nextflow.compartilhado.estorno.Estorno;
+import com.nextflow.compartilhado.estorno.EstornoEntrada;
 import java.time.*;
 import java.math.RoundingMode;
 import java.util.*;
@@ -71,6 +73,25 @@ public class EntregaService {
         if (chave == null) return criar.apply(UUID.randomUUID());
         return operacoes.executar(empresa, "PAGAMENTO", chave, id, e, criar,
                 resultadoId -> pagamentos.findByIdAndEstabelecimentoId(resultadoId, empresa).map(Pagamento::resposta).orElse(null));
+    }
+    @Transactional
+    public Entrega.Resposta estornar(UUID usuario, UUID empresa, UUID id, EstornoEntrada e) {
+        autorizar(usuario,empresa,true); validar(e);
+        var entrega=entregas.bloquear(id,empresa).orElseThrow(EntregaNaoEncontradaException::new);
+        entrega.estornar(new Estorno(clock.instant(), e.motivo(), usuario));
+        return entrega.resposta();
+    }
+    @Transactional
+    public Pagamento.Resposta estornarPagamento(UUID usuario, UUID empresa, UUID id, UUID pagamentoId, EstornoEntrada e) {
+        autorizar(usuario,empresa,true); validar(e);
+        var entrega=entregas.bloquear(id,empresa).orElseThrow(EntregaNaoEncontradaException::new);
+        var pagamento=pagamentos.findByIdAndEstabelecimentoId(pagamentoId,empresa)
+                .filter(p -> p.entregaId().equals(id)).orElseThrow(EntregaNaoEncontradaException::new);
+        if(!pagamento.estornado()) {
+            pagamento.estornar(new Estorno(clock.instant(), e.motivo(), usuario));
+            entrega.devolver(pagamento.valor());
+        }
+        return pagamento.resposta();
     }
     @Transactional(readOnly=true)
     public Detalhe consultar(UUID usuario, UUID empresa, UUID id) {

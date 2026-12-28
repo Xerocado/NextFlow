@@ -19,6 +19,10 @@ public class ApiExceptionHandler {
     public ProblemDetail entregaNaoEncontrada() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Entrega nao encontrada.");
     }
+    @ExceptionHandler(com.nextflow.gasto.GastoNaoEncontradoException.class)
+    public ProblemDetail gastoNaoEncontrado() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Gasto nao encontrado.");
+    }
     @ExceptionHandler(com.nextflow.cliente.ClienteNaoEncontradoException.class)
     public ProblemDetail clienteNaoEncontrado() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Cliente nao encontrado.");

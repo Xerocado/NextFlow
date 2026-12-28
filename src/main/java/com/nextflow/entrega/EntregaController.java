@@ -1,4 +1,5 @@
 package com.nextflow.entrega;
+import com.nextflow.compartilhado.estorno.EstornoEntrada;
 import java.time.LocalDate;
 import java.util.UUID;
 import com.nextflow.autenticacao.UsuarioAutenticado;
@@ -22,6 +23,16 @@ public class EntregaController {
             @PathVariable UUID id, @Valid @RequestBody PagamentoEntrada entrada,
             @RequestHeader(value="Idempotency-Key", required=false) UUID chave) {
         return service.receber(usuario.getId(),empresaId,id,entrada,chave);
+    }
+    @PostMapping("/{id}/estorno")
+    public Entrega.Resposta estornar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable UUID empresaId,
+            @PathVariable UUID id, @Valid @RequestBody EstornoEntrada entrada) {
+        return service.estornar(usuario.getId(),empresaId,id,entrada);
+    }
+    @PostMapping("/{id}/pagamentos/{pagamentoId}/estorno")
+    public Pagamento.Resposta estornarPagamento(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable UUID empresaId,
+            @PathVariable UUID id, @PathVariable UUID pagamentoId, @Valid @RequestBody EstornoEntrada entrada) {
+        return service.estornarPagamento(usuario.getId(),empresaId,id,pagamentoId,entrada);
     }
     @GetMapping("/{id}")
     public EntregaService.Detalhe consultar(@AuthenticationPrincipal UsuarioAutenticado usuario, @PathVariable UUID empresaId,
