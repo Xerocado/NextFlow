@@ -354,6 +354,10 @@ Os testes frontend usam fetch simulado, servidor HTTP local de teste e renderiza
 
 O roteiro opcional `node scripts/validar-interface.mjs` valida a interface com API real, PostgreSQL em memória temporária e Mailpit local. Exige Playwright e navegador já instalados, JAR atualizado e portas próprias livres; não usa o `.env` operacional. Consulte os pré-requisitos e comandos no [guia](docs/validacao-interface.md).
 
+### Testes automáticos no GitHub
+
+O [workflow de testes](.github/workflows/testes.yml) roda a cada push e pull request: testes e build do frontend, `mvnw verify` (rápidos e integração com PostgreSQL) e o roteiro de navegador. Não usa `.env`, senhas nem banco real. Os resultados ficam na aba **Actions** do repositório.
+
 ## Roadmap
 
 ### Evolução do produto

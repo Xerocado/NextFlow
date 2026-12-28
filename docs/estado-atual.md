@@ -1,5 +1,23 @@
 # Estado atual e continuidade — 19/10/2026
 
+## Atualização — 28/12/2026 — testes no GitHub Actions
+
+Adicionado `.github/workflows/testes.yml` na branch `ci/testes-automaticos`, criada
+a partir de `feat/estabilidade-operacional`. Na execução 52362356200 (commit
+`95983c9`, Ubuntu) passaram: 72 testes frontend e o build, `mvnw verify` com 71
+testes rápidos e 36 integrados, e 20/20 cenários de navegador.
+
+Para retomar:
+
+- A `main` ainda não recebeu a branch de estabilidade nem o workflow.
+- No PC do mantenedor o Docker não inicia: o WSL novo exige a KB5020030 e o
+  Windows está no build 19045.2006. Frontend e testes rápidos Java rodam
+  localmente; integração e navegador rodam pelo GitHub.
+- O commit no NextFlow usa a conta `Xerocado`.
+- Próximos passos propostos: levar a branch para a `main`; revisar `AGENTS.md`
+  (versão das migrações, idempotência, caminho `C:\NextFlow` e regra de commits);
+  permitir corrigir e estornar lançamentos.
+
 ## Atualização — 28/10/2026 — reenvio seguro de lançamentos
 
 Implementado `Idempotency-Key` opcional para criação de entrega, pagamento e
