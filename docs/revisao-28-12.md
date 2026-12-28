@@ -23,8 +23,9 @@ faça uma cópia antes.
 
 1. Barbearia: o que um atendimento registra? (serviço, preço, profissional,
    forma de pagamento, agenda?)
-2. Correção de lançamentos: editar, cancelar ou estornar? Quem pode? Hoje um
-   valor digitado errado não pode ser corrigido pela interface.
+2. Correção de lançamentos: decidido **estornar com histórico** e implementado
+   na branch `feat/estornos` ([regras](estornos.md)). Confira se o valor deve sair
+   da data original, como está.
 3. Caminhão-pipa: o fluxo atual do negócio tem itens que o NextFlow ainda não
    cobre:
    - situação "paga depois" com **data prevista**;
@@ -40,10 +41,13 @@ O `AGENTS.md` está desatualizado (migrações, relatórios, idempotência, test
 automáticos e caminho do projeto). Não foi alterado: revise e ajuste as regras
 dele como preferir.
 
+## Foco atual
+
+Só o caminhão-pipa. Barbearia fica para depois da conversa com o barbeiro.
+
 ## Próximos passos sugeridos
 
-1. Correção e estorno de lançamentos.
-2. Data prevista e quem recebeu.
-3. Caminhões e equipes (regras já descritas no `AGENTS.md`).
-4. Acertos e importação da planilha.
-5. Atendimentos da barbearia.
+1. Data prevista de pagamento e quem recebeu.
+2. Acerto com sócio e repasses.
+3. Importação do histórico da planilha.
+4. Caminhões e equipes (regras já descritas no `AGENTS.md`).

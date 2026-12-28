@@ -85,7 +85,7 @@ Uma conta pode administrar várias empresas. Cadastro e login por e-mail, logout
 - Relatórios mostram totais por período; não há exportação em PDF ou planilha.
 - Os atendimentos de barbearia ainda não existem; esse ramo usa clientes, gastos e relatórios.
 - Existe somente o papel de proprietário. Funcionários, caminhões e equipes diárias ainda não estão implementados.
-- Exclusão/arquivamento de empresas, edição/exclusão de entregas e gastos e estorno de pagamentos não estão disponíveis.
+- Entregas, recebimentos e gastos errados são [estornados com motivo](docs/estornos.md), sem edição nem exclusão. Empresas não podem ser excluídas ou arquivadas.
 - Pendências mostram todas as datas por padrão; filtros opcionais limitam a data da entrega. O saldo em aberto considera todas as páginas do resultado.
 - Entrega, pagamento e gasto aceitam `Idempotency-Key`; a interface reutiliza a chave se a resposta se perder. Clientes antigos sem o header ainda podem duplicar operações repetidas.
 - O ícone da empresa fica na memória da página. CNPJ não faz parte do cadastro atual.
@@ -104,7 +104,7 @@ Uma conta pode administrar várias empresas. Cadastro e login por e-mail, logout
 | **Testes** | JUnit Jupiter · Mockito · AssertJ · MockMvc · Testcontainers · Node.js Test Runner |
 | **Ferramentas** | Maven Wrapper · npm · PowerShell · Docker para PostgreSQL e integração |
 
-Versões do frontend conferidas no [lockfile](frontend/package-lock.json); use `npm ci` para reproduzir a resolução. O [pom.xml](pom.xml) gerencia as dependências Java pelo Spring Boot. O Wrapper 3.3.4 está configurado para Maven 3.10.0; as migrações existentes vão de V1 a V9.
+Versões do frontend conferidas no [lockfile](frontend/package-lock.json); use `npm ci` para reproduzir a resolução. O [pom.xml](pom.xml) gerencia as dependências Java pelo Spring Boot. O Wrapper 3.3.4 está configurado para Maven 3.10.0; as migrações existentes vão de V1 a V10.
 
 ## Arquitetura do sistema
 
@@ -116,7 +116,7 @@ flowchart LR
     API --> NEG["Serviços de negócio"]
     NEG --> JPA["Repositories · JPA"]
     JPA --> DB[("PostgreSQL")]
-    FLY["Flyway · V1–V9"] --> DB
+    FLY["Flyway · V1–V10"] --> DB
     NEG -->|"Recuperação de senha"| MAIL["SMTP"]
     UI -->|"Consulta de endereço"| CEP["ViaCEP"]
 ```
