@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { criarGasto, estornarGasto, listarGastos, prepararGasto } from './api/gastos'
 import type { GastosDia } from './api/gastos'
 import Estorno from './Estorno'
-import { concluirChaveIdempotencia, obterChaveIdempotencia } from './api/idempotencia'
+import { AVISO_REENVIO, concluirChaveIdempotencia, envioPendente, obterChaveIdempotencia } from './api/idempotencia'
 
 const reais = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 function hoje() {
@@ -49,11 +49,12 @@ export default function Gastos({ empresaId }: { empresaId: string }) {
     }
     trava.current = true; setSalvando(true); setErro(''); setAviso('')
     try {
+      const reenvio = await envioPendente(empresaId, 'GASTO', preparada)
       const chave = await obterChaveIdempotencia(empresaId, 'GASTO', preparada)
       await criarGasto(empresaId, entrada, chave)
       await concluirChaveIdempotencia(empresaId, 'GASTO', preparada, chave)
       if (!montado.current) return
-      formulario.reset(); setAviso('Gasto registrado.'); setPagina(0); setAtualizacao(n => n + 1)
+      formulario.reset(); setAviso(reenvio ? AVISO_REENVIO : 'Gasto registrado.'); setPagina(0); setAtualizacao(n => n + 1)
     } catch (falha) {
       if (montado.current) { setErro(falha instanceof Error ? falha.message : 'Não foi possível registrar.'); setConferirLista(true) }
     } finally { trava.current = false; if (montado.current) setSalvando(false) }

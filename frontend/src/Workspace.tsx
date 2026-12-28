@@ -15,11 +15,13 @@ import Relatorios from './Relatorios'
 import { configuracaoDoSegmento } from './segmentos'
 import type { EmpresaSalva } from './api/estabelecimentos'
 import type { IdentidadeEmpresa } from './MinhaEmpresa'
+import LancamentoRapido from './LancamentoRapido'
 
 const secoes = [
   { id: 'empresa', titulo: 'Minha empresa', icone: 'empresa' },
   { id: 'dashboard', titulo: 'Movimento do dia', icone: 'painel' },
   { id: 'clientes', titulo: 'Clientes', icone: 'pessoas' },
+  { id: 'rapido', titulo: 'Lançamento rápido', icone: 'painel' },
   { id: 'historico', titulo: 'Histórico de pedidos', icone: 'relatorio' },
   { id: 'pendentes', titulo: 'Pagamentos pendentes', icone: 'relogio' },
   { id: 'despesas', titulo: 'Gastos do dia', icone: 'carteira' },
@@ -85,7 +87,7 @@ export default function Workspace({ perfil, aoSair }: { perfil: Perfil; aoSair: 
       <div className="sidebar-rodape"><Badge tom="azul">NextFlow</Badge><p>Um jeito mais claro de acompanhar seu negócio.</p><div className="usuario-sidebar"><span className="avatar">{perfil.email[0].toUpperCase()}</span><div><small>Sua conta</small><span title={perfil.email}>{perfil.email}</span></div></div></div>
     </aside>
     <div className="workspace-corpo"><header className="workspace-topo"><span>Seu espaço de gestão</span><div className="acoes-cabecalho"><ThemeSwitch /><button className="botao-secundario" onClick={desconectar} disabled={enviando}>{enviando ? 'Saindo…' : 'Sair da conta'}</button></div></header>
-      <main id="conteudo" className="workspace-conteudo" tabIndex={-1}><div className="cabecalho-pagina"><div><h1 ref={titulo} tabIndex={-1}>{atual.titulo}</h1><p>{visivel === 'empresa' ? 'Apresente seu negócio e organize as informações da empresa.' : visivel === 'dashboard' ? 'Confira entregas, recebimentos e gastos de cada dia.' : visivel === 'clientes' ? 'Organize os contatos de cada empresa.' : visivel === 'historico' ? 'Consulte os pedidos de cada cliente, com datas, valores e situações.' : visivel === 'pendentes' ? 'Acompanhe os saldos pendentes e registre os recebimentos.' : visivel === 'despesas' ? 'Tenha clareza sobre os custos do seu negócio.' : 'Veja os totais de um período.'}</p></div></div>
+      <main id="conteudo" className="workspace-conteudo" tabIndex={-1}><div className="cabecalho-pagina"><div><h1 ref={titulo} tabIndex={-1}>{atual.titulo}</h1><p>{visivel === 'empresa' ? 'Apresente seu negócio e organize as informações da empresa.' : visivel === 'dashboard' ? 'Confira entregas, recebimentos e gastos de cada dia.' : visivel === 'clientes' ? 'Organize os contatos de cada empresa.' : visivel === 'rapido' ? 'Cole várias linhas, confira e grave de uma vez.' : visivel === 'historico' ? 'Consulte os pedidos de cada cliente, com datas, valores e situações.' : visivel === 'pendentes' ? 'Acompanhe os saldos pendentes e registre os recebimentos.' : visivel === 'despesas' ? 'Tenha clareza sobre os custos do seu negócio.' : 'Veja os totais de um período.'}</p></div></div>
         {erro ? <div className="erro" role="alert">{erro}</div> : null}
         {negocio.aviso ? <div className="aviso" role="status">{negocio.aviso}</div> : null}
         <div hidden={visivel !== 'empresa'}><Empresas aoSelecionar={selecionarEmpresa} /></div>
@@ -94,6 +96,7 @@ export default function Workspace({ perfil, aoSair }: { perfil: Perfil; aoSair: 
           : visivel === 'dashboard' ? <Movimento key={empresaSalva.id} empresaId={empresaSalva.id} />
           : visivel === 'historico' || visivel === 'pendentes' ? <Entregas key={`${empresaSalva.id}-${visivel}`} empresaId={empresaSalva.id} pendentes={visivel === 'pendentes'} />
           : visivel === 'clientes' ? <Clientes key={empresaSalva.id} empresaId={empresaSalva.id} />
+          : visivel === 'rapido' ? <LancamentoRapido key={empresaSalva.id} empresaId={empresaSalva.id} />
           : visivel === 'despesas' ? <Gastos key={empresaSalva.id} empresaId={empresaSalva.id} />
           : <Relatorios key={empresaSalva.id} empresaId={empresaSalva.id} comEntregas={negocio.entregas} />}
         <footer className="workspace-rodape"><span>NextFlow © {new Date().getFullYear()}</span><span>Valores em reais (BRL)</span></footer>

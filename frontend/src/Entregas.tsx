@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { consultarEntrega, criarEntrega, estornarEntrega, estornarPagamento, hoje, listarEntregas, prepararEntrega, prepararPagamento, registrarPagamento } from './api/entregas'
 import type { DetalheEntrega, EntregasPagina } from './api/entregas'
-import { concluirChaveIdempotencia, obterChaveIdempotencia } from './api/idempotencia'
+import { AVISO_REENVIO, concluirChaveIdempotencia, envioPendente, obterChaveIdempotencia } from './api/idempotencia'
 import { listarClientes } from './api/clientes'
 import type { ClientesPagina } from './api/clientes'
 import { reaisExatos } from './formatacao'
@@ -72,12 +72,13 @@ export default function Entregas({ empresaId, pendentes = false }: { empresaId: 
     try { preparada = prepararEntrega(entrada) } catch (e) { setErro(mensagem(e)); return }
     trava.current = true; setSalvando(true); setErro(''); setAviso('')
     try {
+      const reenvio = await envioPendente(empresaId, 'ENTREGA', preparada)
       const chave = await obterChaveIdempotencia(empresaId, 'ENTREGA', preparada)
       const entrega = await criarEntrega(empresaId, entrada, chave)
       await concluirChaveIdempotencia(empresaId, 'ENTREGA', preparada, chave)
       if (!montado.current) return
       form.reset(); setCliente(''); setGratis(false); setId(entrega.id)
-      setAviso('Entrega registrada. Para registrar um recebimento, use o detalhe abaixo.'); setVersao(n => n + 1)
+      setAviso(reenvio ? AVISO_REENVIO : 'Entrega registrada. Para registrar um recebimento, use o detalhe abaixo.'); setVersao(n => n + 1)
     } catch (e) { if (montado.current) { setErro(mensagem(e)); setConferir(true) } }
     finally { trava.current = false; if (montado.current) setSalvando(false) }
   }
@@ -94,11 +95,12 @@ export default function Entregas({ empresaId, pendentes = false }: { empresaId: 
     try { preparado = prepararPagamento(data, valor, saldo, recebidoPor) } catch (e) { setErro(mensagem(e)); return }
     trava.current = true; setSalvando(true); setErro(''); setAviso('')
     try {
+      const reenvio = await envioPendente(empresaId, 'PAGAMENTO', preparado, detalhe.entrega.id)
       const chave = await obterChaveIdempotencia(empresaId, 'PAGAMENTO', preparado, detalhe.entrega.id)
       await registrarPagamento(empresaId, detalhe.entrega.id, data, valor, saldo, chave, recebidoPor)
       await concluirChaveIdempotencia(empresaId, 'PAGAMENTO', preparado, chave, detalhe.entrega.id)
       if (!montado.current) return
-      form.reset(); setAviso('Recebimento registrado.'); setPagina(0); setVersao(n => n + 1)
+      form.reset(); setAviso(reenvio ? AVISO_REENVIO : 'Recebimento registrado.'); setPagina(0); setVersao(n => n + 1)
     } catch (e) { if (montado.current) { setErro(mensagem(e)); setConferir(true) } }
     finally { trava.current = false; if (montado.current) setSalvando(false) }
   }

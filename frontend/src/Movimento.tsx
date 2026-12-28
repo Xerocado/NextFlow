@@ -95,13 +95,13 @@ export default function Movimento({ empresaId }: { empresaId: string }) {
       ['Saldo do dia', movimentoAtual.saldoDoDia, 'Recebimentos menos gastos'],
     ].map(([titulo, valor, texto]) => <section className="metrica" key={titulo}><h2>{titulo}</h2><strong>{reais(Number(valor))}</strong><p>{texto}</p></section>)}</div>}
     <ListaDia titulo="Entregas do dia" colunas={['Cliente', 'Litros', 'Valor total', 'Cobrança']} total={entregasAtuais?.total ?? 0} pagina={paginas.entregas} tamanho={entregasAtuais?.tamanho ?? 20} carregando={carregando.entregas} erro={erroAtual('entregas')} aoMudar={p => mudarPagina('entregas', p)}>
-      {entregasAtuais?.itens.map(e => <tr key={e.id}><td className="texto-historico">{e.identificacao || 'Não identificado'}</td><td>{e.litros}</td><td>{reais(e.valorTotal)}</td><td>{e.semCobranca ? 'Sem cobrança' : 'Com cobrança'}</td></tr>)}
+      {entregasAtuais?.itens.map(e => <tr key={e.id}><td className="texto-historico">{e.identificacao || 'Não identificado'}</td><td>{e.litros}</td><td>{reais(e.valorTotal)}</td><td>{e.estorno ? <span className="badge badge-alerta">Estornada</span> : e.semCobranca ? 'Sem cobrança' : 'Com cobrança'}</td></tr>)}
     </ListaDia>
     <ListaDia titulo="Recebimentos do dia" colunas={['Cliente', 'Data da entrega', 'Valor recebido', 'Quem recebeu']} total={movimentoAtual?.recebimentos.total ?? 0} pagina={paginas.recebimentos} tamanho={movimentoAtual?.recebimentos.tamanho ?? 20} carregando={carregando.movimento} erro={erroAtual('movimento')} aoMudar={p => mudarPagina('recebimentos', p)}>
       {movimentoAtual?.recebimentos.itens.map(p => <tr key={p.id}><td className="texto-historico">{p.identificacao || 'Avulso sem identificação'}</td><td>{p.dataEntrega.split('-').reverse().join('/')}</td><td>{reais(p.valor)}</td><td className="texto-historico">{p.recebidoPor || '—'}</td></tr>)}
     </ListaDia>
     <ListaDia titulo="Gastos do dia" colunas={['Descrição', 'Categoria', 'Valor']} total={gastosAtuais?.total ?? 0} pagina={paginas.gastos} tamanho={gastosAtuais?.tamanho ?? 20} carregando={carregando.gastos} erro={erroAtual('gastos')} aoMudar={p => mudarPagina('gastos', p)}>
-      {gastosAtuais?.itens.map(g => <tr key={g.id}><td className="texto-historico">{g.descricao}</td><td>{g.categoria || '—'}</td><td>{reais(g.valor)}</td></tr>)}
+      {gastosAtuais?.itens.map(g => <tr key={g.id}><td className="texto-historico">{g.descricao}</td><td>{g.categoria || '—'}</td><td>{reais(g.valor)}{g.estorno ? <> <span className="badge badge-alerta">Estornado</span></> : null}</td></tr>)}
     </ListaDia>
   </>
 }

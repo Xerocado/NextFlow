@@ -283,6 +283,19 @@ export async function validarFluxos({ browser, expect: original, baseURL, pasta,
       await expect(resumo).not.toHaveText(antes)
     })
 
+    await etapa('Lançamento rápido confere antes, aponta erro e grava o lote', async () => {
+      await navegar('Lançamento rápido')
+      await pagina.getByLabel('Litros padrão', { exact: true }).fill('10000')
+      await pagina.getByLabel('Lançamentos', { exact: true }).fill(`${anterior.split('-').reverse().join('/')} Lote fictício sem valor`)
+      await pagina.getByRole('button', { name: 'Conferir', exact: true }).click()
+      await expect(pagina.getByText('1 linhas · 1 com erro', { exact: true })).toBeVisible()
+      await expect(pagina.getByRole('button', { name: /^Gravar/ })).toBeDisabled()
+      await pagina.getByLabel('Lançamentos', { exact: true }).fill('01/02/2020 Lote fictício 10 NPG')
+      await pagina.getByRole('button', { name: 'Conferir', exact: true }).click()
+      await pagina.getByRole('button', { name: 'Gravar 1 lançamentos', exact: true }).click()
+      await expect(pagina.getByText('1 lançamentos gravados.', { exact: true })).toBeVisible()
+    })
+
     await etapa('Isolamento HTTP entre usuários e entre empresas do mesmo proprietário', async () => {
       assert.equal((await contexto.request.get(`${baseURL}/api/estabelecimentos/${b.id}/entregas/${entrega.id}`)).status(), 404)
       assert.equal((await enviar(`/api/estabelecimentos/${b.id}/entregas/${entrega.id}/pagamentos`, { data: hoje, valor: '0.01' })).status(), 404)

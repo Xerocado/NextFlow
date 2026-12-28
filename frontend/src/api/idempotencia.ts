@@ -7,6 +7,16 @@ async function endereco(empresa: string, operacao: string, entrada: unknown, alv
   return `nextflow:idempotencia:v1:${empresa}:${operacao}:${alvo ?? ''}:${assinatura}`
 }
 
+/** Verdadeiro quando este mesmo lançamento já foi enviado e ficou sem resposta. */
+export async function envioPendente(empresa: string, operacao: string, entrada: unknown, alvo?: string) {
+  try {
+    const anterior = sessionStorage.getItem(await endereco(empresa, operacao, entrada, alvo))
+    return !!anterior && FORMATO_UUID.test(anterior)
+  } catch { return false }
+}
+
+export const AVISO_REENVIO = 'Este lançamento já tinha sido enviado sem resposta e ficou gravado uma única vez. Se for outro igual, registre de novo.'
+
 export async function obterChaveIdempotencia(empresa: string, operacao: string, entrada: unknown, alvo?: string) {
   const local = await endereco(empresa, operacao, entrada, alvo)
   try {

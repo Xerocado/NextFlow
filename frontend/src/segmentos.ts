@@ -3,7 +3,7 @@
 export const segmentos = {
   CAMINHAO_PIPA: {
     nome: 'Entrega de água (caminhão-pipa)',
-    secoes: ['empresa', 'dashboard', 'clientes', 'historico', 'pendentes', 'despesas', 'relatorios'],
+    secoes: ['empresa', 'dashboard', 'clientes', 'rapido', 'historico', 'pendentes', 'despesas', 'relatorios'],
     entregas: true,
     aviso: '',
   },
