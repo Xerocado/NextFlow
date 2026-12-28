@@ -1,5 +1,13 @@
 # Estado atual e continuidade — 19/10/2026
 
+## Atualização — 28/12/2026 — ramos de negócio e relatórios
+
+Branch `feat/ramos-de-negocio`, a partir de `ci/testes-automaticos`: migração V9,
+ramo por empresa, relatórios por período, remoção da demonstração antiga e
+Dependabot. Passaram no GitHub 68 testes do frontend e o build, 72 testes rápidos
+e 38 integrados em Java e 21/21 cenários de navegador. Pontos a decidir em
+[revisão](revisao-28-12.md).
+
 ## Atualização — 28/12/2026 — testes no GitHub Actions
 
 Adicionado `.github/workflows/testes.yml` na branch `ci/testes-automaticos`, criada

@@ -53,6 +53,10 @@ A implementação atual combina uma API Java/Spring Boot, PostgreSQL e uma inter
 
 ## Principais funcionalidades
 
+### Um sistema, vários ramos
+
+Cada empresa escolhe o ramo no cadastro (caminhão-pipa, barbearia ou outro) e a interface mostra os fluxos dele. Relatórios somam os valores de um período. Ver [ramos de negócio](docs/ramos-de-negocio.md).
+
 ### Gestão de clientes
 
 Cadastro, consulta e edição de clientes por empresa, com nome, telefone e observação. Entregas também podem ser avulsas, com identificação opcional, sem obrigar o cadastro de um contato.
@@ -78,8 +82,8 @@ Uma conta pode administrar várias empresas. Cadastro e login por e-mail, logout
 <details>
 <summary><strong>Escopo atual e limites funcionais</strong></summary>
 
-- Relatórios ainda exibem **Em desenvolvimento**.
-- A atividade da empresa aceita `servicos`, `produtos` ou `ambos`; ainda não configura módulos por segmento.
+- Relatórios mostram totais por período; não há exportação em PDF ou planilha.
+- Os atendimentos de barbearia ainda não existem; esse ramo usa clientes, gastos e relatórios.
 - Existe somente o papel de proprietário. Funcionários, caminhões e equipes diárias ainda não estão implementados.
 - Exclusão/arquivamento de empresas, edição/exclusão de entregas e gastos e estorno de pagamentos não estão disponíveis.
 - Pendências mostram todas as datas por padrão; filtros opcionais limitam a data da entrega. O saldo em aberto considera todas as páginas do resultado.
@@ -100,7 +104,7 @@ Uma conta pode administrar várias empresas. Cadastro e login por e-mail, logout
 | **Testes** | JUnit Jupiter · Mockito · AssertJ · MockMvc · Testcontainers · Node.js Test Runner |
 | **Ferramentas** | Maven Wrapper · npm · PowerShell · Docker para PostgreSQL e integração |
 
-Versões do frontend conferidas no [lockfile](frontend/package-lock.json); use `npm ci` para reproduzir a resolução. O [pom.xml](pom.xml) gerencia as dependências Java pelo Spring Boot. O Wrapper 3.3.4 está configurado para Maven 3.10.0; as migrações existentes vão de V1 a V8.
+Versões do frontend conferidas no [lockfile](frontend/package-lock.json); use `npm ci` para reproduzir a resolução. O [pom.xml](pom.xml) gerencia as dependências Java pelo Spring Boot. O Wrapper 3.3.4 está configurado para Maven 3.10.0; as migrações existentes vão de V1 a V9.
 
 ## Arquitetura do sistema
 
@@ -112,7 +116,7 @@ flowchart LR
     API --> NEG["Serviços de negócio"]
     NEG --> JPA["Repositories · JPA"]
     JPA --> DB[("PostgreSQL")]
-    FLY["Flyway · V1–V8"] --> DB
+    FLY["Flyway · V1–V9"] --> DB
     NEG -->|"Recuperação de senha"| MAIL["SMTP"]
     UI -->|"Consulta de endereço"| CEP["ViaCEP"]
 ```
@@ -152,8 +156,6 @@ NextFlow/
 ├── iniciar-dev.ps1           # Inicialização local da API
 └── pom.xml
 ```
-
-`frontend/src/Historico.tsx` e `frontend/src/demo/` são referências legadas desconectadas do Workspace. Seus testes não comprovam o domínio financeiro atual.
 
 </details>
 

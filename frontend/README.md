@@ -118,15 +118,10 @@ obrigatorio, telefone e observacao opcionais. Nao ha exclusao nem saldos.
 Selecione uma empresa em Minha empresa. A API precisa das migracoes ate V6.
 Veja [clientes](../docs/clientes.md).
 
-Relatorios continua mostrando Em desenvolvimento. Movimento do dia usa resumo
-real e recebimentos por data efetiva retornados pela API. Nao ha listas ficticias, indicadores financeiros
-simulados, filtros de demonstracao, formularios sem gravacao nem CSV de exemplo
-na interface. 
-As rotas hash anteriores permanecem acessiveis, com o aviso da respectiva area.
+Os menus dependem do ramo da empresa (`src/segmentos.ts`). Relatorios consulta
+os totais reais de um periodo. Movimento do dia usa resumo real e recebimentos
+por data efetiva retornados pela API. Nao ha dados ficticios na interface.
 
-`src/Historico.tsx` e `src/demo/` sao codigo legado desconectado da aplicacao,
-sem importacao pelo Workspace. Os testes dos exemplos permanecem como referencia
-historica; nao comprovam regras financeiras reais nem persistencia.
 Leia [estado e continuidade](../docs/estado-atual.md) antes de retomar o trabalho.
 
 ## Executar no Windows
